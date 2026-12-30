@@ -24,7 +24,7 @@ export class PoolRoom {
     else if(packet.type==="aim"){if(this.started&&this.players[this.turn]===player&&validAim(data))this.broadcast("aim",{...data,by:player.id},socket)}
     else if(packet.type==="shot"){if(!this.started||this.players[this.turn]!==player||!validShot(data))return;this.broadcast("shot",{...data,by:player.id},socket)}
     else if(packet.type==="turn"){if(!this.started||this.players[this.turn]!==player)return;this.turn=Number(data.turn)===1?1:0;this.broadcast("turn",{turn:this.turn,snapshot:validSnapshot(data.snapshot)?data.snapshot:null})}
-    else if(packet.type==="game-over"){if(!this.started||this.players[this.turn]!==player)return;this.broadcast("game-over",{winner:player.id,result:String(data.result||"finished").slice(0,80)});this.started=false}
+    else if(packet.type==="game-over"){if(!this.started||this.players[this.turn]!==player)return;this.broadcast("game-over",{winner:player.id,result:String(data.result||"finished").slice(0,80)});this.started=false;this.broadcast("lobby",this.lobby())}
   }
   remove(socket) {
     const player=this.sessions.get(socket);if(!player)return;this.sessions.delete(socket);
