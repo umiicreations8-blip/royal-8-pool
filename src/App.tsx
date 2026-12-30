@@ -14,6 +14,7 @@ const pockets = [[LEFT,TOP],[450,TOP],[RIGHT,TOP],[LEFT,BOTTOM],[450,BOTTOM],[RI
 function GameCanvas({onShot,power}:{onShot:()=>void;power:number}) {
   const ref = useRef<HTMLCanvasElement>(null);
   const game = useRef({balls:makeRack(), aim:{x:600,y:240}, power:0.62, dragging:false, pointer:{x:600,y:240}, moving:false});
+  useEffect(() => { game.current.power = power / 100; }, [power]);
   useEffect(() => {
     const canvas = ref.current; if (!canvas) return;
     const ctx = canvas.getContext("2d"); if (!ctx) return;
