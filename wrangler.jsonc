@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "royal-8-pool-multiplayer",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-30",
+  "workers_dev": true,
+  "durable_objects": {
+    "bindings": [
+      { "name": "POOL_ROOMS", "class_name": "PoolRoom" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["PoolRoom"] }
+  ]
+}
