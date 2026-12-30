@@ -88,14 +88,28 @@ body.open #menu-panel{display:flex;flex-direction:column}
 #spin-row #sp{display:block;width:44px;height:44px;touch-action:manipulation;cursor:pointer;}
 @media (orientation:portrait){#spin-row{left:50%;bottom:17%;}}
 @media (orientation:landscape){body.land #spin-row{left:auto;right:12px;top:58px;bottom:auto;transform:none;}}
+
+#lobby-player-badge{position:fixed;z-index:55;top:calc(10px + env(safe-area-inset-top,0px));right:12px;display:flex;align-items:flex-end;flex-direction:column;gap:3px;max-width:58vw;padding:9px 12px;border:1px solid #ffffff38;border-radius:13px;background:#0c2638d9;color:#fff;box-shadow:0 5px 18px #0005;backdrop-filter:blur(12px);font:12px system-ui,sans-serif}
+#lobby-player-badge strong{font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lobby-player-id{font:10px ui-monospace,monospace;color:#c4d9e8}
+#lobby-player-coins{font-size:11px;color:#f5cd71}
+body.online-playing #lobby-player-badge{display:none}
+@media(max-width:480px){#lobby-player-badge{top:calc(8px + env(safe-area-inset-top,0px));right:8px;padding:7px 9px}.match-card{margin-top:54px}}
 </style></head><body>
-<section id="match-entry"><div class="match-card"><div class="match-logo">🎱</div><h1>ROYAL 8 POOL</h1><p>Online players ke saath match khelein</p><input id="entry-name" maxlength="18" placeholder="Apna player name" value="Player"><button id="quick-match">⚡ QUICK MATCH</button><button class="secondary" id="private-create">Create Private Room</button><button class="secondary" id="private-join">Join Private Room</button><div id="private-controls" hidden><input id="entry-code" maxlength="6" placeholder="ROOM CODE"><button id="private-join-go">Join Room</button></div><div id="match-state">Ready to play</div><button class="secondary" id="play-computer">Play vs Computer</button></div></section><button id="match-exit" type="button">✕ Exit Match</button><div class="row"><div class="p" id="p0"></div><div class="p" id="p1"></div></div>
+<section id="match-entry"><div id="lobby-player-badge"><strong id="lobby-player-name">Player</strong><span id="lobby-player-id">R8P-…</span><b id="lobby-player-coins">🪙 0</b></div><div class="match-card"><div class="match-logo">🎱</div><h1>ROYAL 8 POOL</h1><p>Online players ke saath match khelein</p><input id="entry-name" maxlength="18" placeholder="Apna player name" value="Player"><button id="quick-match">⚡ QUICK MATCH</button><button class="secondary" id="private-create">Create Private Room</button><button class="secondary" id="private-join">Join Private Room</button><div id="private-controls" hidden><input id="entry-code" maxlength="6" placeholder="ROOM CODE"><button id="private-join-go">Join Room</button></div><div id="match-state">Ready to play</div><button class="secondary" id="play-computer">Play vs Computer</button></div></section><button id="match-exit" type="button">✕ Exit Match</button><div class="row"><div class="p" id="p0"></div><div class="p" id="p1"></div></div>
 <div id="msg" aria-live="polite"></div>
 <button id="menu" aria-label="Menu" aria-expanded="false">☰</button><div id="menu-panel"><button id="view">2D view</button><button id="mode">Computer ke saath</button><button id="new">Nayi game</button><button id="exit">Exit game</button><div id="online-panel"><input id="online-name" maxlength="18" placeholder="Aapka naam" value="Player"><button id="create-room">Create online room</button><input id="room-code" maxlength="6" placeholder="Room code"><button id="join-room">Join room</button><div id="online-status">Online multiplayer: disconnected</div><button id="copy-room" hidden>Copy room code</button><button id="leave-room" hidden>Leave online game</button></div></div><aside id="players-side"><div class="player-card" id="side-p0"><div class="player-avatar">👤</div><div class="player-name" id="side-name0">Aap</div><div class="player-bet">Bet: <span id="bet0">0</span></div></div><div class="player-card" id="side-p1"><div class="player-avatar">🤖</div><div class="player-name" id="side-name1">Computer</div><div class="player-bet">Bet: <span id="bet1">0</span></div></div></aside><div id="pipe" aria-label="Pocket ki hui balls"></div><div id="stage"><div id="wh" aria-label="Aim gear wheel"></div><div id="wrap"><canvas id="c" width="800" height="1500"></canvas></div><div id="pb" aria-label="Power bar: neeche kheench kar chhorein"><div id="fill"></div><div id="stick"></div></div></div>
 <div class="row" id="spin-row"><span>Gear: aim · Bar: kheench kar chhorein</span><canvas id="sp" width="440" height="440" aria-label="Spin chunein" style="width:44px;height:44px"></canvas><div id="pop" hidden><canvas id="sb" width="440" height="440" style="width:240px;height:240px"></canvas></div></div>
 
 <script>
 const $=i=>document.getElementById(i),x=$('c').getContext('2d');
+window.addEventListener('message',event=>{
+ const data=event.data;
+ if(data?.type!=='royal8:player-profile'||!data.player)return;
+ $('lobby-player-name').textContent=data.player.name||'Player';
+ $('lobby-player-id').textContent=data.player.id||'';
+ $('lobby-player-coins').textContent='🪙 '+Number(data.player.coins||0).toLocaleString();
+});
 let landscapeRequested=false;
 let onlineRoom=null,onlinePlayerIndex=-1,onlineActive=false,onlineStarted=false,onlineApplyingShot=false,onlineConnecting=false,matchSocket=null,remoteAim=null,lastAimSent=0;
 function requestLandscape(){
