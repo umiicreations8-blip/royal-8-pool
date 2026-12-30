@@ -1,0 +1,10 @@
+{
+  "name": "Royal 8 Pool",
+  "short_name": "Royal 8 Pool",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#07131c",
+  "theme_color": "#07131c"
+}
