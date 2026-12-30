@@ -82,6 +82,12 @@ body.open #menu-panel{display:flex;flex-direction:column}
 .match-card button{width:100%;margin:5px 0;padding:13px;border-radius:13px;font-weight:750;background:linear-gradient(135deg,#eab84e,#c77d20);color:#16202a}
 .match-card button.secondary{background:#ffffff16;color:#fff;border:1px solid #ffffff32}.match-card input{width:100%;box-sizing:border-box;margin:5px 0;padding:12px;border-radius:11px;border:1px solid #ffffff35;background:#0d2638;color:#fff;font:inherit;text-align:center;text-transform:uppercase}
 #match-state{min-height:22px;color:#cdeaff;font-size:13px;margin-top:10px}#match-exit{display:none;position:fixed;z-index:60;right:12px;top:12px;width:auto;padding:10px 15px;background:#9b3038;color:#fff;border:1px solid #ffffff55;border-radius:12px;box-shadow:0 4px 16px #0008}body.online-playing #match-exit{display:block}
+
+/* Keep the spin selector visible in both mobile orientations. */
+#spin-row{display:flex!important;position:fixed;z-index:8;left:50%;bottom:16px;top:auto;transform:translateX(-50%);width:auto!important;min-width:64px;justify-content:center;align-items:center;padding:5px 9px;border-radius:14px;background:#173344cc;box-shadow:0 4px 16px #0005;}
+#spin-row #sp{display:block;width:44px;height:44px;touch-action:manipulation;cursor:pointer;}
+@media (orientation:portrait){#spin-row{left:50%;bottom:17%;}}
+@media (orientation:landscape){body.land #spin-row{left:auto;right:12px;top:58px;bottom:auto;transform:none;}}
 </style></head><body>
 <section id="match-entry"><div class="match-card"><div class="match-logo">🎱</div><h1>ROYAL 8 POOL</h1><p>Online players ke saath match khelein</p><input id="entry-name" maxlength="18" placeholder="Apna player name" value="Player"><button id="quick-match">⚡ QUICK MATCH</button><button class="secondary" id="private-create">Create Private Room</button><button class="secondary" id="private-join">Join Private Room</button><div id="private-controls" hidden><input id="entry-code" maxlength="6" placeholder="ROOM CODE"><button id="private-join-go">Join Room</button></div><div id="match-state">Ready to play</div><button class="secondary" id="play-computer">Play vs Computer</button></div></section><button id="match-exit" type="button">✕ Exit Match</button><div class="row"><div class="p" id="p0"></div><div class="p" id="p1"></div></div>
 <div id="msg" aria-live="polite"></div>
