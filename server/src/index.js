@@ -88,4 +88,4 @@ function validSnapshot(s) {
 
 const gameServer = new Server({ transport: new WebSocketTransport({ server: httpServer }) });
 gameServer.define("pool", PoolRoom).filterBy(["roomCode"]);
-httpServer.listen(PORT, () => console.log(`Royal 8 Pool server listening on ${PORT}`));
+gameServer.listen(PORT).then(() => console.log(`Royal 8 Pool server listening on ${PORT}`));
