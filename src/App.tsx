@@ -87,7 +87,7 @@ export default function App() {
     <button type="button" className="text-button" onClick={()=>{setRegister(!register);setError("");}}>{register ? "Already registered? Login" : "New player? Create account"}</button>
   </form></main>;
 
-  return <main className="game-shell">
+  return <main className={`game-shell ${tab === "home" ? "play-lobby" : ""}`}>
     <header className="player-bar"><div><small>ROYAL 8 POOL</small><strong>{profile?.displayName || user.displayName || "Player"}</strong><span className="player-id">{profile?.playerId || makePlayerId(user.uid)}</span></div><div className="coin-pill">🪙 {profile?.coins ?? "…"}</div><button className="logout" onClick={()=>signOut(auth)}>Logout</button></header>
     <nav className="hub-nav">{(["home","friends","rooms","wallet"] as const).map(t=><button className={tab===t?"selected":""} key={t} onClick={()=>setTab(t)}>{({home:"Play",friends:"Find Player",rooms:"Rooms",wallet:"Wallet"})[t]}</button>)}</nav>
 
