@@ -50,6 +50,18 @@ const R=11,L=30,T=30,W=340,H=690,K=[[L,T],[L+W,T],[L,T+H/2],[L+W,T+H/2],[L,T+H],
 const COL=['#f6f1de','#ffc20e','#0b47a8','#d5211b','#4a2185','#f2691a','#08763f','#7d1326','#141414'];
 let B,turn,grp,moving,hand,over,ang,shot,cpu=true,spin=[0,0],drag,msg,timer;
 const col=n=>COL[n>8?n-8:n],type=n=>n<8?0:1;
+function ui(){
+  const p0=$('p0'),p1=$('p1');
+  const label=p=>cpu?(p===0?'Aap':'Computer'):(p===0?'Player 1':'Player 2');
+  const groupText=p=>!grp?'Open table':grp[p]===0?'Solids':'Stripes';
+  p0.className='p'+(turn===0&&!over?' on':'');
+  p1.className='p'+(turn===1&&!over?' on':'');
+  p0.textContent=label(0)+' · '+groupText(0)+(grp?' · '+left(0)+' baqi':'');
+  p1.textContent=label(1)+' · '+groupText(1)+(grp?' · '+left(1)+' baqi':'');
+  $('msg').textContent=msg;
+  $('mode').textContent=cpu?'Computer ke saath':'2 players';
+  $('pipe').innerHTML=B.filter(b=>b.n&&!b.in).length===0?'':B.filter(b=>b.n&&b.in).map(b=>'<i>'+b.n+'</i>').join('');
+}
 function reset(){clearTimeout(timer);const o=[1,9,2,10,8,3,11,4,12,5,13,6,14,7,15];B=[{n:0,x:200,y:T+H*.75}];let i=0;
 for(let r=0;r<5;r++)for(let k=0;k<=r;k++)B.push({n:o[i++],x:200+(k-r/2)*(2*R+.5),y:T+H*.27-r*(2*R-2.5)});
 B.forEach(b=>{b.vx=b.vy=b.ux=b.uy=b.side=0;b.in=false;b.m=[0,0,1];b.a=[0,1,0]});turn=0;grp=null;moving=over=false;hand=true;ang=-Math.PI/2;msg='Break karein';ui()}
