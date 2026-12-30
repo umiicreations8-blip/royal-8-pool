@@ -231,7 +231,7 @@ async function connectOnline(mode){
   const playerName=$('online-name').value.trim()||'Player';
   const code=mode==='create'?makeOnlineCode():$('room-code').value.trim().toUpperCase();
   if(mode==='join'&&!code)throw new Error('Room code enter karein.');
-  const wsUrl='wss://royal-8-pool-multiplayer.umiicreations8-blip.workers.dev/room/'+code+'?mode='+mode+'&name='+encodeURIComponent(playerName);
+  const wsUrl='wss://royal-8-pool.umiicreations8.workers.dev/room/'+code+'?mode='+mode+'&name='+encodeURIComponent(playerName);
   const socket=new WebSocket(wsUrl);
   onlineRoom={
    socket,sessionId:null,
