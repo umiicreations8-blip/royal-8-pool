@@ -10,7 +10,7 @@
     "typecheck": "tsc -b"
   },
   "dependencies": {
-    "@colyseus/sdk": "^0.16.22",
+    "@colyseus/sdk": "^0.18.11",
     "firebase": "^11.10.0",
     "lucide-react": "^0.468.0",
     "react": "^19.1.0",
