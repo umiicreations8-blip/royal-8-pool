@@ -48,9 +48,13 @@ body.open #menu-panel{display:flex;flex-direction:column}
 #players-side{display:none}
 @media (orientation:portrait){
  body:not(.open){ }
- #players-side{display:flex;position:fixed;z-index:4;left:8px;top:38%;width:clamp(92px,18vw,132px);flex-direction:column;gap:12px}
- .player-card{background:#203b49eF;border:1px solid #ffffff30;border-radius:12px;padding:9px 6px;color:#f4f8fb;text-align:center;box-shadow:0 4px 12px #0005;font-size:12px}
+ #players-side{display:block;position:static;width:auto}
+ .player-card{position:fixed;z-index:4;top:43%;width:clamp(76px,16vw,112px);background:#203b49ef;border:1px solid #ffffff30;border-radius:12px;padding:9px 5px;color:#f4f8fb;text-align:center;box-shadow:0 4px 12px #0005;font-size:11px}
+ #side-p0{left:5px}#side-p1{right:5px}
  .player-card.active{border:2px solid #e8a317}
+ .player-avatar{font-size:28px;line-height:1.4}
+ .player-name{font-weight:700;overflow-wrap:anywhere}
+ .player-bet{margin-top:5px;color:#f2c66e;font-size:11px}
  .player-avatar{font-size:25px;line-height:1.3}
  .player-name{font-weight:700;overflow-wrap:anywhere}
  .player-bet{margin-top:5px;color:#f2c66e;font-size:11px}
@@ -112,9 +116,9 @@ function step(){const S=16;for(let s=0;s<S;s++){for(const b of B){if(b.in)contin
 let sx=b.vx-b.ux,sy=b.vy-b.uy,sl=Math.hypot(sx,sy);const fs=.2/S;
 if(sl>fs*3.5){sx/=sl;sy/=sl;b.vx-=sx*fs;b.vy-=sy*fs;b.ux+=sx*fs*2.5;b.uy+=sy*fs*2.5}
 else{const v=Math.hypot(b.vx,b.vy),k=v>.035/S?(v-.035/S)/v:0;b.vx*=k;b.vy*=k;b.ux=b.vx;b.uy=b.vy}
-b.x+=b.vx/S;b.y+=b.vy/S;
+const oldX=b.x,oldY=b.y;b.x+=b.vx/S;b.y+=b.vy/S;
 const u=Math.hypot(b.ux,b.uy);if(u>.01){const t=u/S/R,ax=-b.uy/u,ay=b.ux/u;b.m=turnV(b.m,ax,ay,t);b.a=turnV(b.a,ax,ay,t);b.img=0}
-if(P.some(k=>Math.hypot(b.x-k[0],b.y-k[1])<k[2])||b.x<L-8||b.x>L+W+8||b.y<T-8||b.y>T+H+8){b.in=true;b.vx=b.vy=b.ux=b.uy=0;shot.pot.push(b.n);continue}
+const pocketed=P.some(k=>{const dx=b.x-oldX,dy=b.y-oldY,len=dx*dx+dy*dy,t=len?Math.max(0,Math.min(1,((k[0]-oldX)*dx+(k[1]-oldY)*dy)/len)):0,cx=oldX+dx*t,cy=oldY+dy*t;return Math.hypot(cx-k[0],cy-k[1])<k[2]-1});if(pocketed){b.in=true;b.vx=b.vy=b.ux=b.uy=0;shot.pot.push(b.n);continue}if(b.x<L-45||b.x>L+W+45||b.y<T-45||b.y>T+H+45){b.in=true;b.vx=b.vy=b.ux=b.uy=0;shot.pot.push(b.n);continue}
 for(const [p,q] of C){const ex=q[0]-p[0],ey=q[1]-p[1],t=Math.max(0,Math.min(1,((b.x-p[0])*ex+(b.y-p[1])*ey)/(ex*ex+ey*ey)));
 let nx=b.x-p[0]-ex*t,ny=b.y-p[1]-ey*t;const d=Math.hypot(nx,ny);if(d>=R||!d)continue;nx/=d;ny/=d;b.x+=nx*(R-d);b.y+=ny*(R-d);
 const vn=b.vx*nx+b.vy*ny;if(vn<0){const e=.92-Math.min(.15,-vn*.01),un=b.ux*nx+b.uy*ny,ut=-b.ux*ny+b.uy*nx;let tg=(-b.vx*ny+b.vy*nx)*.9-b.side*vn*.45;b.vx=-vn*e*nx-tg*ny;b.vy=-vn*e*ny+tg*nx;b.ux=-un*.35*nx-ut*ny;b.uy=-un*.35*ny+ut*nx;b.side*=.5}}}
@@ -203,6 +207,6 @@ $('menu').onclick=()=>{document.body.classList.toggle('open');$('menu').setAttri
 $('view').onclick=()=>{tilt=0;$('view').textContent='2D view';size();document.body.classList.remove('open')};
 $('new').onclick=()=>{reset();document.body.classList.remove('open')};
 $('mode').onclick=()=>{cpu=!cpu;reset();document.body.classList.remove('open')};
-$('exit').onclick=async()=>{document.body.classList.remove('open');if(document.fullscreenElement){try{await document.exitFullscreen()}catch(e){}}else{msg='Game exit karne ke liye browser Back dabayein';ui()}};
+$('exit').onclick=async()=>{document.body.classList.remove('open');if(document.fullscreenElement){try{await document.exitFullscreen()}catch(e){}}history.back()};
 size();reset();(function loop(){if(moving)step();draw();requestAnimationFrame(loop)})();
 </script></body></html>
