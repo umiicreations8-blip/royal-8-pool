@@ -34,10 +34,12 @@ class PoolRoom extends Room {
       if (!validSnapshot(snapshot)) return;
       this.broadcast("sync", { snapshot, by: client.sessionId, at: Date.now() }, { except: client });
     });
-    this.onMessage("turn", (client, nextTurn) => {
+    this.onMessage("turn", (client, payload) => {
       if (!this.started || this.players[this.turn]?.sessionId !== client.sessionId) return;
-      this.turn = Number(nextTurn) === 1 ? 1 : 0;
-      this.broadcast("turn", { turn: this.turn, players: this.players.map(p => p.sessionId) });
+      const nextTurn = Number(payload?.turn ?? payload);
+      this.turn = nextTurn === 1 ? 1 : 0;
+      const snapshot = validSnapshot(payload?.snapshot) ? payload.snapshot : null;
+      this.broadcast("turn", { turn: this.turn, snapshot, players: this.players.map(p => p.sessionId) });
     });
     this.onMessage("game-over", (client, result) => {
       if (!this.started || this.players[this.turn]?.sessionId !== client.sessionId) return;
