@@ -83,6 +83,19 @@ body.open #menu-panel{display:flex;flex-direction:column}
 
 <script>
 const $=i=>document.getElementById(i),x=$('c').getContext('2d');
+let landscapeRequested=false;
+function requestLandscape(){
+ if(landscapeRequested)return;
+ landscapeRequested=true;
+ const lock=()=>{try{const p=screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape');if(p&&p.catch)p.catch(()=>{});}catch(e){}};
+ if(document.fullscreenElement){lock();return;}
+ const enter=document.documentElement.requestFullscreen;
+ if(enter){try{const p=enter.call(document.documentElement);if(p&&p.then)p.then(lock).catch(lock);else lock();}catch(e){lock();}}
+ else lock();
+}
+document.addEventListener('pointerdown',requestLandscape,{once:true});
+document.addEventListener('keydown',requestLandscape,{once:true});
+
 const R=11,L=30,T=30,W=340,H=690,K=[[L,T],[L+W,T],[L,T+H/2],[L+W,T+H/2],[L,T+H],[L+W,T+H]];
 const COL=['#f6f1de','#ffc20e','#0b47a8','#d5211b','#4a2185','#f2691a','#08763f','#7d1326','#141414'];
 let B,turn,grp,moving,hand,over,ang,shot,cpu=true,spin=[0,0],drag,msg,timer;
