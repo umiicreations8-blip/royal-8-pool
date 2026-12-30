@@ -2,27 +2,18 @@ import { initializeApp, getApp, getApps } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
+// Firebase Web App config. Firebase security must be enforced with Auth and Firestore Rules.
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID,
-  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
+  apiKey: "AIzaSyBCakEZKRHEnz8xfEB17XvXO-ilBz3UNxs",
+  authDomain: "royal-8-pool-94304.firebaseapp.com",
+  projectId: "royal-8-pool-94304",
+  storageBucket: "royal-8-pool-94304.firebasestorage.app",
+  messagingSenderId: "226436407776",
+  appId: "1:226436407776:web:31d70b6c7433a57f59cb85",
+  measurementId: "G-KC9P7D20T0",
 };
 
-const hasFirebaseConfig = Boolean(
-  firebaseConfig.apiKey &&
-  firebaseConfig.authDomain &&
-  firebaseConfig.projectId &&
-  firebaseConfig.appId
-);
-
-export const firebaseApp = hasFirebaseConfig
-  ? (getApps().length ? getApp() : initializeApp(firebaseConfig))
-  : null;
-
-export const auth = firebaseApp ? getAuth(firebaseApp) : null;
-export const db = firebaseApp ? getFirestore(firebaseApp) : null;
-export const isFirebaseConfigured = hasFirebaseConfig;
+export const firebaseApp = getApps().length ? getApp() : initializeApp(firebaseConfig);
+export const auth = getAuth(firebaseApp);
+export const db = getFirestore(firebaseApp);
+export const isFirebaseConfigured = true;
