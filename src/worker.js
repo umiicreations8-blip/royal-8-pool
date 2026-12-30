@@ -1,9 +1,9 @@
 export class PoolRoom {
-  constructor(ctx) { this.ctx=ctx; this.sessions=new Map(); this.players=[]; this.started=false; this.turn=0; this.roomCode=""; }
+  constructor(ctx) { this.ctx=ctx; this.sessions=new Map(); this.players=[]; this.started=false; this.turn=0; this.roomCode=""; this.autoRoom=false; }
   async fetch(request) {
     const url=new URL(request.url);
     if(url.pathname!=="/connect"||request.headers.get("Upgrade")!=="websocket") return new Response("Royal 8 Pool room is ready");
-    const mode=url.searchParams.get("mode"); this.roomCode=url.searchParams.get("room")||this.roomCode;
+    const mode=url.searchParams.get("mode"); const auto=url.searchParams.get("auto")==="1"; this.roomCode=url.searchParams.get("room")||this.roomCode;
     const name=safeName(url.searchParams.get("name"),"Player");
     if(mode==="create"&&this.players.length) return new Response("Room already exists",{status:409});
     if(mode==="join"&&!this.players.length) return new Response("Room not found. Check room code.",{status:404});
