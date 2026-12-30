@@ -6,10 +6,12 @@
   "workers_dev": true,
   "durable_objects": {
     "bindings": [
-      { "name": "POOL_ROOMS", "class_name": "PoolRoom" }
+      { "name": "POOL_ROOMS", "class_name": "PoolRoom" },
+      { "name": "MATCHMAKER", "class_name": "Matchmaker" }
     ]
   },
   "migrations": [
-    { "tag": "v1", "new_sqlite_classes": ["PoolRoom"] }
+    { "tag": "v1", "new_sqlite_classes": ["PoolRoom"] },
+    { "tag": "v2", "new_sqlite_classes": ["Matchmaker"] }
   ]
 }
