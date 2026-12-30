@@ -19,6 +19,15 @@ export default function App() {
 
   useEffect(() => onAuthStateChanged(auth, setUser), []);
   useEffect(() => {
+    const onGameMessage = (event: MessageEvent) => {
+      if (event.source !== document.querySelector<HTMLIFrameElement>("#game-frame iframe")?.contentWindow) return;
+      if (event.data?.type === "royal8:match-started") document.body.classList.add("royal-game-fullscreen");
+      if (event.data?.type === "royal8:lobby") document.body.classList.remove("royal-game-fullscreen");
+    };
+    window.addEventListener("message", onGameMessage);
+    return () => window.removeEventListener("message", onGameMessage);
+  }, []);
+  useEffect(() => {
     if (!user) { setProfile(null); return; }
     const ref = doc(db, "players", user.uid);
     return onSnapshot(ref, snap => { if (snap.exists()) setProfile(snap.data() as Player); }, e => setError(e.message));
