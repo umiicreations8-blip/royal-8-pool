@@ -265,7 +265,7 @@ async function connectOnline(mode,providedCode){
     const players=data.players||[];onlinePlayerIndex=players.findIndex(p=>p.sessionId===onlineRoom.sessionId);onlineStarted=!!data.started;
     $('online-status').textContent=data.started?'Connected · '+(onlinePlayerIndex===0?'Player 1':'Player 2')+' · Room '+data.roomCode:'Room '+data.roomCode+' · Opponent ka intezar…';$('match-state').textContent=data.started?'Opponent mil gaya! Match starting…':'Room '+data.roomCode+' ready — opponent ka intezar…';
     $('room-code').value=data.roomCode||code;
-    if(data.started){document.body.classList.add('online-playing');turn=data.turn||0;remoteAim=null;$('match-entry').hidden=true;msg='Online match shuru! '+(turn===onlinePlayerIndex?'Aapki baari':'Opponent ki baari');ui()}
+    if(data.started){document.body.classList.add('online-playing');turn=data.turn||0;remoteAim=null;$('match-entry').hidden=true;window.parent.postMessage({type:'royal8:match-started'},'*');msg='Online match shuru! '+(turn===onlinePlayerIndex?'Aapki baari':'Opponent ki baari');ui()}
    }else if(packet.type==='aim'){remoteAim=data;msg='Opponent aim set kar raha hai';ui()}else if(packet.type==='shot'){
     onlineApplyingShot=true;turn=onlinePlayerIndex===0?1:0;ang=Number(data.angle)||0;
     if(data.spin)spin=[Number(data.spin.x)||0,Number(data.spin.y)||0];
@@ -294,7 +294,7 @@ async function returnToLobby(status='Match finished. Lobby mein wapas aa rahe ha
  const room=onlineRoom;onlineRoom=null;onlineActive=false;onlineStarted=false;onlinePlayerIndex=-1;remoteAim=null;document.body.classList.remove('online-playing');onlineApplyingShot=false;drag=null;pull=0;bar();
  if(matchSocket){try{matchSocket.close(1000,'Return to lobby')}catch(e){}matchSocket=null}
  if(room?.socket&&room.socket.readyState<2){try{room.socket.close(1000,'Return to lobby')}catch(e){}}
- cpu=false;reset();$('match-entry').hidden=false;$('match-state').textContent=status;$('quick-match').disabled=false;
+ cpu=false;reset();window.parent.postMessage({type:'royal8:lobby'},'*');$('match-entry').hidden=false;$('match-state').textContent=status;$('quick-match').disabled=false;
  $('online-status').textContent='Online multiplayer: disconnected';$('create-room').hidden=false;$('join-room').hidden=false;$('copy-room').hidden=true;$('leave-room').hidden=true;
  $('entry-code').value='';$('room-code').value='';document.body.classList.remove('open');
 }
