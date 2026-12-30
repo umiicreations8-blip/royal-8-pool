@@ -38,12 +38,44 @@ body.land{padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(sa
 .land #pipe{display:flex;flex-direction:column-reverse;align-items:center;gap:1px;position:fixed;box-sizing:border-box;left:var(--pipe-left);width:var(--pipe-width);top:var(--pipe-top);height:var(--pipe-height);border:3px double #9fb0c8;border-top:0;border-radius:0 0 20px 20px;overflow:hidden;padding-bottom:3px}
 #pipe i{flex:none;width:var(--pipe-ball);height:var(--pipe-ball);border-radius:50%;color:#fff;font:700 var(--pipe-font)/var(--pipe-ball) system-ui;text-align:center;font-style:normal;text-shadow:0 0 2px #000;box-shadow:inset -2px -2px 3px #0008}
 @media (orientation:portrait){#stage{flex-direction:column;align-items:center;order:1}.row{order:3}.row:first-of-type{order:2}#msg{order:0}#wh{order:1}#wrap{order:2}#pb{order:3;transform:scaleX(-1)}#wh,#pb{width:min(92vw,360px);height:30px;flex:none;cursor:ew-resize}#wh{background:repeating-linear-gradient(90deg,#222 0 3px,#aab4ba 3px 6px,#555 6px 9px);box-shadow:inset 16px 0 14px #000b,inset -16px 0 14px #000b}#fill{left:0;height:100%;width:0;background:linear-gradient(90deg,#2ecc55,#f2c318,#e0301e)}#stick{left:4px;margin:-5px 0 0;top:50%;width:100%;height:10px;clip-path:polygon(0 30%,100% 0,100% 100%,0 70%);background:linear-gradient(90deg,#3aa0e0 0 6px,#fff 6px 14px,#e0b477 14px 60%,#3a1a0c 60%)}}
+
+/* Player panels and compact hamburger menu */
+#menu{display:block;position:fixed;left:12px;top:12px;z-index:20;width:48px;height:44px;padding:0;border:1px solid #ffffff30;border-radius:13px;background:#203b49;color:#fff;font-size:25px;box-shadow:0 5px 18px #0005}
+#menu-panel{display:none;position:fixed;z-index:19;left:12px;top:64px;width:min(260px,calc(100vw - 24px));padding:12px;background:#172b35f5;border:1px solid #ffffff30;border-radius:16px;box-shadow:0 14px 40px #0009;gap:9px}
+body.open #menu-panel{display:flex;flex-direction:column}
+#menu-panel button{width:100%;text-align:left;background:#294653;color:#f1f7fa;border:1px solid #ffffff18;border-radius:11px;padding:12px 14px}
+#menu-panel #exit{background:#733a40}
+#players-side{display:none}
+@media (orientation:portrait){
+ body:not(.open){ }
+ #players-side{display:flex;position:fixed;z-index:4;left:8px;top:38%;width:clamp(92px,18vw,132px);flex-direction:column;gap:12px}
+ .player-card{background:#203b49eF;border:1px solid #ffffff30;border-radius:12px;padding:9px 6px;color:#f4f8fb;text-align:center;box-shadow:0 4px 12px #0005;font-size:12px}
+ .player-card.active{border:2px solid #e8a317}
+ .player-avatar{font-size:25px;line-height:1.3}
+ .player-name{font-weight:700;overflow-wrap:anywhere}
+ .player-bet{margin-top:5px;color:#f2c66e;font-size:11px}
+ #wrap{position:fixed;left:22%;top:19%;width:56%;height:auto;display:block}
+ #c{width:100%!important;height:auto;max-height:62vh;object-fit:contain}
+ #stage{display:block}
+ #wh{position:fixed;left:7%;top:14%;width:86%;height:30px}
+ #pb{position:fixed;left:7%;top:auto;bottom:25%;width:86%;height:30px}
+ #msg{position:fixed;top:10%;left:50%;transform:translateX(-50%);white-space:nowrap;z-index:5}
+ .row:first-of-type{display:none}
+ .row:nth-last-of-type(2){position:fixed;bottom:17%;left:7%;width:86%!important;justify-content:center}
+ .row:nth-last-of-type(2) span{display:none}
+ .row:nth-last-of-type(2) #sp{width:44px;height:44px}
+ .row:last-of-type{display:none!important}
+}
+.land #players-side{display:none}
+.land #menu{display:block}
+.land #menu-panel{top:54px}
+
 </style></head><body>
 <div class="row"><div class="p" id="p0"></div><div class="p" id="p1"></div></div>
 <div id="msg" aria-live="polite"></div>
-<button id="menu" aria-label="Menu">☰</button><div id="pipe" aria-label="Pocket ki hui balls"></div><div id="stage"><div id="wh" aria-label="Aim gear wheel"></div><div id="wrap"><canvas id="c" width="800" height="1500"></canvas></div><div id="pb" aria-label="Power bar: neeche kheench kar chhorein"><div id="fill"></div><div id="stick"></div></div></div>
+<button id="menu" aria-label="Menu" aria-expanded="false">☰</button><div id="menu-panel"><button id="view">2D view</button><button id="mode">Computer ke saath</button><button id="new">Nayi game</button><button id="exit">Exit game</button></div><aside id="players-side"><div class="player-card" id="side-p0"><div class="player-avatar">👤</div><div class="player-name" id="side-name0">Aap</div><div class="player-bet">Bet: <span id="bet0">0</span></div></div><div class="player-card" id="side-p1"><div class="player-avatar">🤖</div><div class="player-name" id="side-name1">Computer</div><div class="player-bet">Bet: <span id="bet1">0</span></div></div></aside><div id="pipe" aria-label="Pocket ki hui balls"></div><div id="stage"><div id="wh" aria-label="Aim gear wheel"></div><div id="wrap"><canvas id="c" width="800" height="1500"></canvas></div><div id="pb" aria-label="Power bar: neeche kheench kar chhorein"><div id="fill"></div><div id="stick"></div></div></div>
 <div class="row"><span>Gear: aim · Bar: kheench kar chhorein</span><canvas id="sp" width="440" height="440" aria-label="Spin chunein" style="width:44px;height:44px"></canvas><div id="pop" hidden><canvas id="sb" width="440" height="440" style="width:240px;height:240px"></canvas></div></div>
-<div class="row"><button id="view">2D view</button><button id="mode">Computer ke saath</button><button id="new">Nayi game</button></div>
+<div class="row" id="legacy-controls" hidden></div>
 <script>
 const $=i=>document.getElementById(i),x=$('c').getContext('2d');
 const R=11,L=30,T=30,W=340,H=690,K=[[L,T],[L+W,T],[L,T+H/2],[L+W,T+H/2],[L,T+H],[L+W,T+H]];
@@ -60,6 +92,8 @@ function ui(){
   p1.textContent=label(1)+' · '+groupText(1)+(grp?' · '+left(1)+' baqi':'');
   $('msg').textContent=msg;
   $('mode').textContent=cpu?'Computer ke saath':'2 players';
+  $('side-name0').textContent=cpu?'Aap':'Player 1';$('side-name1').textContent=cpu?'Computer':'Player 2';
+  $('side-p0').classList.toggle('active',turn===0&&!over);$('side-p1').classList.toggle('active',turn===1&&!over);
   $('pipe').innerHTML=B.filter(b=>b.n&&!b.in).length===0?'':B.filter(b=>b.n&&b.in).map(b=>'<i>'+b.n+'</i>').join('');
 }
 function reset(){clearTimeout(timer);const o=[1,9,2,10,8,3,11,4,12,5,13,6,14,7,15];B=[{n:0,x:200,y:T+H*.75}];let i=0;
@@ -165,5 +199,10 @@ $('mode').onclick=()=>{cpu=!cpu;$('mode').textContent=cpu?'Computer ke saath':'2
 const sp=$('sp').getContext('2d');function drawSpin(){sp.setTransform(5,0,0,5,0,0);sp.clearRect(0,0,88,88);sp.fillStyle='#f4f1e6';sp.beginPath();sp.arc(44,44,42,0,7);sp.fill();sp.fillStyle='#d63a2f';sp.beginPath();sp.arc(44+spin[0]*30,44+spin[1]*30,9,0,7);sp.fill()}
 const sb=$('sb'),big=()=>{const g=sb.getContext('2d');g.clearRect(0,0,440,440);g.drawImage($('sp'),0,0)};let sd=false;const pick=e=>{const r=sb.getBoundingClientRect();let a=(e.clientX-r.left)/120-1,b=(e.clientY-r.top)/120-1;const d=Math.max(1,Math.hypot(a,b));spin=[a/d,b/d];drawSpin();big()};
 $('sp').onclick=()=>{$('pop').hidden=false;big()};sb.onpointerdown=e=>{sd=true;sb.setPointerCapture(e.pointerId);pick(e)};sb.onpointermove=e=>{if(sd)pick(e)};sb.onpointerup=()=>{sd=false;setTimeout(()=>$('pop').hidden=true,250)};$('pop').onclick=e=>{if(e.target==$('pop'))$('pop').hidden=true};drawSpin();
-$('menu').onclick=async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();if(screen.orientation?.lock)await screen.orientation.lock('landscape')}catch(e){}document.body.classList.toggle('open')};size();reset();(function loop(){if(moving)step();draw();requestAnimationFrame(loop)})();
+$('menu').onclick=()=>{document.body.classList.toggle('open');$('menu').setAttribute('aria-expanded',document.body.classList.contains('open')?'true':'false')};
+$('view').onclick=()=>{tilt=0;$('view').textContent='2D view';size();document.body.classList.remove('open')};
+$('new').onclick=()=>{reset();document.body.classList.remove('open')};
+$('mode').onclick=()=>{cpu=!cpu;reset();document.body.classList.remove('open')};
+$('exit').onclick=async()=>{document.body.classList.remove('open');if(document.fullscreenElement){try{await document.exitFullscreen()}catch(e){}}else{msg='Game exit karne ke liye browser Back dabayein';ui()}};
+size();reset();(function loop(){if(moving)step();draw();requestAnimationFrame(loop)})();
 </script></body></html>
