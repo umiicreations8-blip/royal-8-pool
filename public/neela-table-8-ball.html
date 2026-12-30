@@ -230,7 +230,7 @@ $('menu').onclick=()=>{document.body.classList.toggle('open');$('menu').setAttri
 $('view').onclick=()=>{tilt=0;$('view').textContent='2D view';size();document.body.classList.remove('open')};
 $('new').onclick=()=>{reset();document.body.classList.remove('open')};
 $('mode').onclick=()=>{cpu=!cpu;reset();document.body.classList.remove('open')};
-$('exit').onclick=async()=>{document.body.classList.remove('open');await returnToLobby('Lobby mein wapas aa gaye.');if(document.fullscreenElement){try{await document.exitFullscreen()}catch(e){}}};
+$('exit').onclick=async()=>{try{await returnToLobby('Lobby mein wapas aa gaye.')}finally{document.body.classList.remove('open');if(document.fullscreenElement){try{await document.exitFullscreen()}catch(e){}}}};
 size();reset();
 async function connectOnline(mode,providedCode){
  if(onlineConnecting||onlineActive)return;
@@ -246,12 +246,6 @@ async function connectOnline(mode,providedCode){
    send(type,data){if(socket.readyState===WebSocket.OPEN)socket.send(JSON.stringify({type,data}));},
    leave(){return new Promise(resolve=>{if(socket.readyState===WebSocket.CLOSED){resolve();return;}socket.addEventListener('close',resolve,{once:true});socket.close(1000,'Player left');})}
   };
-  await new Promise((resolve,reject)=>{
-   const timeout=setTimeout(()=>reject(new Error('Server response timeout. Dobara try karein.')),15000);
-   socket.addEventListener('open',()=>{clearTimeout(timeout);resolve()},{once:true});
-   socket.addEventListener('error',()=>{clearTimeout(timeout);reject(new Error('Cloudflare server connect nahi hua.'))},{once:true});
-   socket.addEventListener('close',event=>{if(!onlineActive){clearTimeout(timeout);reject(new Error(event.reason||'Room unavailable. Code check karein.'))}},{once:true});
-  });
   onlineActive=true;cpu=false;
   socket.addEventListener('message',event=>{
    let packet;try{packet=JSON.parse(event.data)}catch{return}
@@ -277,6 +271,14 @@ async function connectOnline(mode,providedCode){
    }else if(packet.type==='game-over'){over=true;moving=false;const won=data.winner===onlineRoom?.sessionId;msg=won?'🏆 AAP JEET GAYE!':'Match finished · Aap haar gaye';$('match-state').textContent=msg;ui();setTimeout(()=>returnToLobby(msg),3000)}
    else if(packet.type==='opponent-left'){over=true;moving=false;$('online-status').textContent='Opponent left · YOU WIN';msg='🏆 Opponent game chhor gaya — AAP JEET GAYE!';$('match-state').textContent=msg;ui();setTimeout(()=>returnToLobby(msg),3000)}
   });
+  await new Promise((resolve,reject)=>{
+   const timeout=setTimeout(()=>reject(new Error('Server response timeout. Dobara try karein.')),15000);
+   socket.addEventListener('open',()=>{clearTimeout(timeout);resolve()},{once:true});
+   socket.addEventListener('error',()=>{clearTimeout(timeout);reject(new Error('Cloudflare server connect nahi hua.'))},{once:true});
+   socket.addEventListener('close',event=>{if(!onlineActive){clearTimeout(timeout);reject(new Error(event.reason||'Room unavailable. Code check karein.'))}},{once:true});
+  });
+  onlineActive=true;cpu=false;
+
   socket.addEventListener('close',()=>{if(onlineActive){onlineActive=false;onlineStarted=false;onlinePlayerIndex=-1;$('online-status').textContent='Disconnected'}});
  }catch(err){$('online-status').textContent='Connection failed: '+(err?.message||'Unknown error');if(onlineRoom?.socket?.readyState<2)onlineRoom.socket.close();onlineRoom=null;onlineActive=false}
  finally{onlineConnecting=false}
