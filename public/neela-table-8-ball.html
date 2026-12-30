@@ -101,8 +101,8 @@ function requestLandscape(){
  if(enter){try{const p=enter.call(document.documentElement);if(p&&p.then)p.then(lock).catch(lock);else lock();}catch(e){lock();}}
  else lock();
 }
-document.addEventListener('pointerdown',requestLandscape,{once:true});
-document.addEventListener('keydown',requestLandscape,{once:true});
+// Do not force fullscreen on the first mobile touch: it can cancel the button's click event.
+// The game remains usable in portrait or landscape; players can rotate their device.
 
 const R=11,L=30,T=30,W=340,H=690,K=[[L,T],[L+W,T],[L,T+H/2],[L+W,T+H/2],[L,T+H],[L+W,T+H]];
 const COL=['#f6f1de','#ffc20e','#0b47a8','#d5211b','#4a2185','#f2691a','#08763f','#7d1326','#141414'];
