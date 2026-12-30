@@ -1,0 +1,14 @@
+{
+  "name": "royal-8-pool-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "dependencies": {
+    "@colyseus/core": "^0.16.18",
+    "@colyseus/ws-transport": "^0.16.5",
+    "@colyseus/schema": "^3.0.60"
+  }
+}
