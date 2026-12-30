@@ -5,8 +5,9 @@ export class PoolRoom {
     if(url.pathname!=="/connect"||request.headers.get("Upgrade")!=="websocket") return new Response("Royal 8 Pool room is ready");
     const mode=url.searchParams.get("mode"); const auto=url.searchParams.get("auto")==="1"; this.roomCode=url.searchParams.get("room")||this.roomCode;
     const name=safeName(url.searchParams.get("name"),"Player");
-    if(mode==="create"&&this.players.length) return new Response("Room already exists",{status:409});
-    if(mode==="join"&&!this.players.length) return new Response("Room not found. Check room code.",{status:404});
+    if(!this.players.length)this.autoRoom=auto;
+    if(mode==="create"&&this.players.length&&!this.autoRoom) return new Response("Room already exists",{status:409});
+    if(mode==="join"&&!this.players.length&&!auto) return new Response("Room not found. Check room code.",{status:404});
     if(this.players.length>=2) return new Response("Room is full",{status:409});
     const pair=new WebSocketPair(); const client=pair[0],server=pair[1]; server.accept();
     const player={id:crypto.randomUUID(),name,socket:server}; this.players.push(player); this.sessions.set(server,player);
