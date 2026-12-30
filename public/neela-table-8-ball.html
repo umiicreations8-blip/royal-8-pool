@@ -81,9 +81,9 @@ body.open #menu-panel{display:flex;flex-direction:column}
 .match-logo{font-size:42px}.match-card h1{font-size:25px;margin:4px 0 6px}.match-card p{color:#c7d9e5;margin:0 0 18px;font-size:13px}
 .match-card button{width:100%;margin:5px 0;padding:13px;border-radius:13px;font-weight:750;background:linear-gradient(135deg,#eab84e,#c77d20);color:#16202a}
 .match-card button.secondary{background:#ffffff16;color:#fff;border:1px solid #ffffff32}.match-card input{width:100%;box-sizing:border-box;margin:5px 0;padding:12px;border-radius:11px;border:1px solid #ffffff35;background:#0d2638;color:#fff;font:inherit;text-align:center;text-transform:uppercase}
-#match-state{min-height:22px;color:#cdeaff;font-size:13px;margin-top:10px}
+#match-state{min-height:22px;color:#cdeaff;font-size:13px;margin-top:10px}#match-exit{display:none;position:fixed;z-index:60;right:12px;top:12px;width:auto;padding:10px 15px;background:#9b3038;color:#fff;border:1px solid #ffffff55;border-radius:12px;box-shadow:0 4px 16px #0008}body.online-playing #match-exit{display:block}
 </style></head><body>
-<section id="match-entry"><div class="match-card"><div class="match-logo">🎱</div><h1>ROYAL 8 POOL</h1><p>Online players ke saath match khelein</p><input id="entry-name" maxlength="18" placeholder="Apna player name" value="Player"><button id="quick-match">⚡ QUICK MATCH</button><button class="secondary" id="private-create">Create Private Room</button><button class="secondary" id="private-join">Join Private Room</button><div id="private-controls" hidden><input id="entry-code" maxlength="6" placeholder="ROOM CODE"><button id="private-join-go">Join Room</button></div><div id="match-state">Ready to play</div><button class="secondary" id="play-computer">Play vs Computer</button></div></section><div class="row"><div class="p" id="p0"></div><div class="p" id="p1"></div></div>
+<section id="match-entry"><div class="match-card"><div class="match-logo">🎱</div><h1>ROYAL 8 POOL</h1><p>Online players ke saath match khelein</p><input id="entry-name" maxlength="18" placeholder="Apna player name" value="Player"><button id="quick-match">⚡ QUICK MATCH</button><button class="secondary" id="private-create">Create Private Room</button><button class="secondary" id="private-join">Join Private Room</button><div id="private-controls" hidden><input id="entry-code" maxlength="6" placeholder="ROOM CODE"><button id="private-join-go">Join Room</button></div><div id="match-state">Ready to play</div><button class="secondary" id="play-computer">Play vs Computer</button></div></section><button id="match-exit" type="button">✕ Exit Match</button><div class="row"><div class="p" id="p0"></div><div class="p" id="p1"></div></div>
 <div id="msg" aria-live="polite"></div>
 <button id="menu" aria-label="Menu" aria-expanded="false">☰</button><div id="menu-panel"><button id="view">2D view</button><button id="mode">Computer ke saath</button><button id="new">Nayi game</button><button id="exit">Exit game</button><div id="online-panel"><input id="online-name" maxlength="18" placeholder="Aapka naam" value="Player"><button id="create-room">Create online room</button><input id="room-code" maxlength="6" placeholder="Room code"><button id="join-room">Join room</button><div id="online-status">Online multiplayer: disconnected</div><button id="copy-room" hidden>Copy room code</button><button id="leave-room" hidden>Leave online game</button></div></div><aside id="players-side"><div class="player-card" id="side-p0"><div class="player-avatar">👤</div><div class="player-name" id="side-name0">Aap</div><div class="player-bet">Bet: <span id="bet0">0</span></div></div><div class="player-card" id="side-p1"><div class="player-avatar">🤖</div><div class="player-name" id="side-name1">Computer</div><div class="player-bet">Bet: <span id="bet1">0</span></div></div></aside><div id="pipe" aria-label="Pocket ki hui balls"></div><div id="stage"><div id="wh" aria-label="Aim gear wheel"></div><div id="wrap"><canvas id="c" width="800" height="1500"></canvas></div><div id="pb" aria-label="Power bar: neeche kheench kar chhorein"><div id="fill"></div><div id="stick"></div></div></div>
 <div class="row" id="spin-row"><span>Gear: aim · Bar: kheench kar chhorein</span><canvas id="sp" width="440" height="440" aria-label="Spin chunein" style="width:44px;height:44px"></canvas><div id="pop" hidden><canvas id="sb" width="440" height="440" style="width:240px;height:240px"></canvas></div></div>
@@ -239,7 +239,7 @@ async function connectOnline(mode,providedCode){
   const playerName=($('entry-name').value||$('online-name').value).trim()||'Player';
   const code=providedCode||(mode==='create'?makeOnlineCode():$('entry-code').value.trim().toUpperCase());
   if(mode==='join'&&!code)throw new Error('Room code enter karein.');
-  const wsUrl='wss://royal-8-pool.umiicreations8.workers.dev/room/'+code+'?mode='+mode+'&name='+encodeURIComponent(playerName);
+  const wsUrl='wss://royal-8-pool.umiicreations8.workers.dev/room/'+code+'?mode='+mode+(arguments.length>2?'&auto=1':'')+'&name='+encodeURIComponent(playerName);
   const socket=new WebSocket(wsUrl);
   onlineRoom={
    socket,sessionId:null,
@@ -259,7 +259,7 @@ async function connectOnline(mode,providedCode){
     const players=data.players||[];onlinePlayerIndex=players.findIndex(p=>p.sessionId===onlineRoom.sessionId);onlineStarted=!!data.started;
     $('online-status').textContent=data.started?'Connected · '+(onlinePlayerIndex===0?'Player 1':'Player 2')+' · Room '+data.roomCode:'Room '+data.roomCode+' · Opponent ka intezar…';$('match-state').textContent=data.started?'Opponent mil gaya! Match starting…':'Room '+data.roomCode+' ready — opponent ka intezar…';
     $('room-code').value=data.roomCode||code;
-    if(data.started){turn=data.turn||0;remoteAim=null;$('match-entry').hidden=true;msg='Online match shuru! '+(turn===onlinePlayerIndex?'Aapki baari':'Opponent ki baari');ui()}
+    if(data.started){document.body.classList.add('online-playing');turn=data.turn||0;remoteAim=null;$('match-entry').hidden=true;msg='Online match shuru! '+(turn===onlinePlayerIndex?'Aapki baari':'Opponent ki baari');ui()}
    }else if(packet.type==='aim'){remoteAim=data;msg='Opponent aim set kar raha hai';ui()}else if(packet.type==='shot'){
     onlineApplyingShot=true;turn=onlinePlayerIndex===0?1:0;ang=Number(data.angle)||0;
     if(data.spin)spin=[Number(data.spin.x)||0,Number(data.spin.y)||0];
@@ -280,12 +280,12 @@ async function connectOnline(mode,providedCode){
   onlineActive=true;cpu=false;
 
   socket.addEventListener('close',()=>{if(onlineActive){onlineActive=false;onlineStarted=false;onlinePlayerIndex=-1;$('online-status').textContent='Disconnected'}});
- }catch(err){$('online-status').textContent='Connection failed: '+(err?.message||'Unknown error');if(onlineRoom?.socket?.readyState<2)onlineRoom.socket.close();onlineRoom=null;onlineActive=false}
+ }catch(err){$('online-status').textContent='Connection failed: '+(err?.message||'Unknown error');$('match-state').textContent='Match connect nahi hua. Dobara QUICK MATCH dabayein.';$('quick-match').disabled=false;if(onlineRoom?.socket?.readyState<2)onlineRoom.socket.close();onlineRoom=null;onlineActive=false}
  finally{onlineConnecting=false}
 }
 async function returnToLobby(status='Match finished. Lobby mein wapas aa rahe hain…'){
  clearTimeout(timer);
- const room=onlineRoom;onlineRoom=null;onlineActive=false;onlineStarted=false;onlinePlayerIndex=-1;remoteAim=null;onlineApplyingShot=false;drag=null;pull=0;bar();
+ const room=onlineRoom;onlineRoom=null;onlineActive=false;onlineStarted=false;onlinePlayerIndex=-1;remoteAim=null;document.body.classList.remove('online-playing');onlineApplyingShot=false;drag=null;pull=0;bar();
  if(matchSocket){try{matchSocket.close(1000,'Return to lobby')}catch(e){}matchSocket=null}
  if(room?.socket&&room.socket.readyState<2){try{room.socket.close(1000,'Return to lobby')}catch(e){}}
  cpu=false;reset();$('match-entry').hidden=false;$('match-state').textContent=status;$('quick-match').disabled=false;
@@ -299,13 +299,13 @@ async function quickMatch(){
   const s=new WebSocket('wss://royal-8-pool.umiicreations8.workers.dev/matchmake?name='+encodeURIComponent(nm));matchSocket=s;
   s.addEventListener('message',e=>{let p;try{p=JSON.parse(e.data)}catch{return}
    if(p.type==='queued')$('match-state').textContent='⏳ '+p.data.message+' Aap queue mein hain…';
-   if(p.type==='match-found'){const d=p.data;$('match-state').textContent='Opponent mil gaya! Connecting…';matchSocket=null;s.close();connectOnline(d.mode,d.roomCode)}
+   if(p.type==='match-found'){const d=p.data;$('match-state').textContent='Opponent mil gaya! Connecting…';matchSocket=null;s.close();connectOnline(d.mode,d.roomCode,true)}
   });
   s.addEventListener('error',()=>{$('match-state').textContent='Matchmaking connection failed. Dobara try karein.';$('quick-match').disabled=false;matchSocket=null});
   s.addEventListener('close',()=>{if(matchSocket===s)matchSocket=null});
  }catch(e){$('match-state').textContent='Connection failed';$('quick-match').disabled=false;matchSocket=null}
 }
-$('quick-match').onclick=quickMatch;
+$('quick-match').onclick=quickMatch;$('match-exit').onclick=()=>returnToLobby('Match exit kar diya. Lobby mein wapas aa gaye.');
 $('private-create').onclick=()=>connectOnline('create');
 $('private-join').onclick=()=>{$('private-controls').hidden=!$('private-controls').hidden;$('match-state').textContent='Room code enter karein';};
 $('private-join-go').onclick=()=>connectOnline('join',$('entry-code').value.trim().toUpperCase());
