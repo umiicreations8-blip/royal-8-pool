@@ -19,6 +19,18 @@ export default function App() {
 
   useEffect(() => onAuthStateChanged(auth, setUser), []);
   useEffect(() => {
+    const frame = document.querySelector<HTMLIFrameElement>("#game-frame iframe");
+    frame?.contentWindow?.postMessage({
+      type: "royal8:player-profile",
+      player: {
+        name: profile?.displayName || user?.displayName || "Player",
+        id: profile?.playerId || (user ? makePlayerId(user.uid) : ""),
+        coins: profile?.coins ?? 0
+      }
+    }, "*");
+  }, [profile, user]);
+
+  useEffect(() => {
     const onGameMessage = (event: MessageEvent) => {
       if (event.source !== document.querySelector<HTMLIFrameElement>("#game-frame iframe")?.contentWindow) return;
       if (event.data?.type === "royal8:match-started") document.body.classList.add("royal-game-fullscreen");
@@ -78,10 +90,10 @@ export default function App() {
   return <main className="game-shell">
     <header className="player-bar"><div><small>ROYAL 8 POOL</small><strong>{profile?.displayName || user.displayName || "Player"}</strong><span className="player-id">{profile?.playerId || makePlayerId(user.uid)}</span></div><div className="coin-pill">🪙 {profile?.coins ?? "…"}</div><button className="logout" onClick={()=>signOut(auth)}>Logout</button></header>
     <nav className="hub-nav">{(["home","friends","rooms","wallet"] as const).map(t=><button className={tab===t?"selected":""} key={t} onClick={()=>setTab(t)}>{({home:"Play",friends:"Find Player",rooms:"Rooms",wallet:"Wallet"})[t]}</button>)}</nav>
-    {tab==="home" && <section className="hub-panel"><h2>Ready to play?</h2><p>Your unique player ID: <b>{profile?.playerId || makePlayerId(user.uid)}</b></p><button className="gold-button" onClick={()=>document.getElementById("game-frame")?.scrollIntoView({behavior:"smooth"})}>OPEN GAME</button><div className="hub-note">Quick Match and private room controls are available in the game lobby.</div></section>}
+
     {tab==="friends" && <section className="hub-panel"><h2>Find a player</h2><p>Search by the exact Royal 8 Pool ID. Friend challenges will be connected to the live room service in the next integration step.</p><input placeholder="Enter player ID e.g. R8P-12345678" /><button className="gold-button" disabled>SEARCH PLAYER</button></section>}
     {tab==="rooms" && <section className="hub-panel"><h2>Public rooms</h2><p>Public room discovery is being connected to the Cloudflare room registry. Private room codes continue to work in the game lobby.</p></section>}
     {tab==="wallet" && <section className="hub-panel"><h2>Coin wallet</h2><div className="wallet-total">🪙 {profile?.coins ?? "…"}</div><p>Welcome bonus · 1,000 coins</p><small>Coins are stored in your player profile. Match stakes and rewards will be processed by the game server.</small></section>}
-    <div id="game-frame" className="game-frame"><iframe title="Royal 8 Pool game" src="./neela-table-8-ball.html" allow="fullscreen" /></div>
+    <div id="game-frame" className="game-frame"><iframe title="Royal 8 Pool game" src="./neela-table-8-ball.html" allow="fullscreen" onLoad={e=>e.currentTarget.contentWindow?.postMessage({type:"royal8:player-profile",player:{name:profile?.displayName||user.displayName||"Player",id:profile?.playerId||makePlayerId(user.uid),coins:profile?.coins??0}},"*")} /></div>
   </main>;
 }
