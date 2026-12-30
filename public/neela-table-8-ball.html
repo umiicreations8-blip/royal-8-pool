@@ -75,8 +75,15 @@ body.open #menu-panel{display:flex;flex-direction:column}
 .land #menu{display:block}
 .land #menu-panel{top:54px}
 
+
+#match-entry{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at 50% 20%,#285c79ee,#071522f5 72%);color:#fff}
+#match-entry[hidden]{display:none!important}.match-card{width:min(430px,100%);padding:24px 20px;border:1px solid #ffffff35;border-radius:24px;background:linear-gradient(145deg,#ffffff20,#ffffff08);box-shadow:0 24px 70px #0008;backdrop-filter:blur(18px);text-align:center}
+.match-logo{font-size:42px}.match-card h1{font-size:25px;margin:4px 0 6px}.match-card p{color:#c7d9e5;margin:0 0 18px;font-size:13px}
+.match-card button{width:100%;margin:5px 0;padding:13px;border-radius:13px;font-weight:750;background:linear-gradient(135deg,#eab84e,#c77d20);color:#16202a}
+.match-card button.secondary{background:#ffffff16;color:#fff;border:1px solid #ffffff32}.match-card input{width:100%;box-sizing:border-box;margin:5px 0;padding:12px;border-radius:11px;border:1px solid #ffffff35;background:#0d2638;color:#fff;font:inherit;text-align:center;text-transform:uppercase}
+#match-state{min-height:22px;color:#cdeaff;font-size:13px;margin-top:10px}
 </style></head><body>
-<div class="row"><div class="p" id="p0"></div><div class="p" id="p1"></div></div>
+<section id="match-entry"><div class="match-card"><div class="match-logo">🎱</div><h1>ROYAL 8 POOL</h1><p>Online players ke saath match khelein</p><input id="entry-name" maxlength="18" placeholder="Apna player name" value="Player"><button id="quick-match">⚡ QUICK MATCH</button><button class="secondary" id="private-create">Create Private Room</button><button class="secondary" id="private-join">Join Private Room</button><div id="private-controls" hidden><input id="entry-code" maxlength="6" placeholder="ROOM CODE"><button id="private-join-go">Join Room</button></div><div id="match-state">Ready to play</div><button class="secondary" id="play-computer">Play vs Computer</button></div></section><div class="row"><div class="p" id="p0"></div><div class="p" id="p1"></div></div>
 <div id="msg" aria-live="polite"></div>
 <button id="menu" aria-label="Menu" aria-expanded="false">☰</button><div id="menu-panel"><button id="view">2D view</button><button id="mode">Computer ke saath</button><button id="new">Nayi game</button><button id="exit">Exit game</button><div id="online-panel"><input id="online-name" maxlength="18" placeholder="Aapka naam" value="Player"><button id="create-room">Create online room</button><input id="room-code" maxlength="6" placeholder="Room code"><button id="join-room">Join room</button><div id="online-status">Online multiplayer: disconnected</div><button id="copy-room" hidden>Copy room code</button><button id="leave-room" hidden>Leave online game</button></div></div><aside id="players-side"><div class="player-card" id="side-p0"><div class="player-avatar">👤</div><div class="player-name" id="side-name0">Aap</div><div class="player-bet">Bet: <span id="bet0">0</span></div></div><div class="player-card" id="side-p1"><div class="player-avatar">🤖</div><div class="player-name" id="side-name1">Computer</div><div class="player-bet">Bet: <span id="bet1">0</span></div></div></aside><div id="pipe" aria-label="Pocket ki hui balls"></div><div id="stage"><div id="wh" aria-label="Aim gear wheel"></div><div id="wrap"><canvas id="c" width="800" height="1500"></canvas></div><div id="pb" aria-label="Power bar: neeche kheench kar chhorein"><div id="fill"></div><div id="stick"></div></div></div>
 <div class="row" id="spin-row"><span>Gear: aim · Bar: kheench kar chhorein</span><canvas id="sp" width="440" height="440" aria-label="Spin chunein" style="width:44px;height:44px"></canvas><div id="pop" hidden><canvas id="sb" width="440" height="440" style="width:240px;height:240px"></canvas></div></div>
@@ -84,7 +91,7 @@ body.open #menu-panel{display:flex;flex-direction:column}
 <script>
 const $=i=>document.getElementById(i),x=$('c').getContext('2d');
 let landscapeRequested=false;
-let onlineRoom=null,onlinePlayerIndex=-1,onlineActive=false,onlineStarted=false,onlineApplyingShot=false,onlineConnecting=false;
+let onlineRoom=null,onlinePlayerIndex=-1,onlineActive=false,onlineStarted=false,onlineApplyingShot=false,onlineConnecting=false,matchSocket=null,remoteAim=null,lastAimSent=0;
 function requestLandscape(){
  if(landscapeRequested)return;
  landscapeRequested=true;
@@ -193,7 +200,7 @@ g.putImageData(d,0,0);return c}
 function ball(b){const s=x.createRadialGradient(b.x+4,b.y+5,3,b.x+4,b.y+5,R+4);s.addColorStop(0,'#000a');s.addColorStop(1,'#0000');disc(b.x+4,b.y+5,R+4,s);x.drawImage(b.img||(b.img=sprite(b)),b.x-R,b.y-R,2*R,2*R)}
 let table,wide,tilt=0,pull=0,gear=0;const busy=()=>moving||over||(cpu&&turn==1)||(onlineActive&&(!onlineStarted||onlinePlayerIndex!==turn));function bar(){$('fill').style[wide?'height':'width']=pull+'%';$('stick').style.transform='translate'+(wide?'Y':'X')+'('+pull*.8+'%)'}function size(){wide=innerWidth>innerHeight;document.body.classList.toggle('land',wide);$('fill').style.cssText='';const c=$('c');c.width=wide?1500:800;c.height=wide?800:1500;if(wide){const availableH=Math.max(1,innerHeight-16),scale=Math.min(innerWidth/.82,availableH/.36),tableW=scale*.675,tableH=scale*.36,top=(innerHeight-tableH)/2,root=document.documentElement.style,px=n=>n+'px';root.setProperty('--table-left',px((innerWidth-tableW)/2));root.setProperty('--table-top',px(top));root.setProperty('--table-width',px(tableW));root.setProperty('--table-height',px(tableH));root.setProperty('--pb-left',px(innerWidth/2-scale*.429));root.setProperty('--pb-width',px(scale*.029));root.setProperty('--pb-top',px(top+tableH*.12));root.setProperty('--pb-height',px(tableH*.66));root.setProperty('--wh-left',px(innerWidth/2+scale*.394));root.setProperty('--wh-width',px(scale*.042));root.setProperty('--wh-top',px(top+tableH*.10));root.setProperty('--wh-height',px(tableH*.76));root.setProperty('--pipe-left',px(innerWidth/2+scale*.344));root.setProperty('--pipe-width',px(scale*.032));root.setProperty('--pipe-top',px(top+tableH*.12));root.setProperty('--pipe-height',px(tableH*.78));root.setProperty('--pipe-ball',px(scale*.0187));root.setProperty('--pipe-font',px(scale*.01));c.style.width='var(--table-width)'}else{c.style.width=Math.max(220,Math.min(innerWidth-24,(innerHeight-420)*.533))+'px'}c.style.transform=tilt&&!wide?'perspective(900px) rotateX('+tilt+'deg)':'';c.style.boxShadow=tilt&&!wide?'0 6px 0 #4a220f,0 14px 0 #2a1208,0 24px 24px #0008':'';document.querySelectorAll('.row').forEach(r=>r.style.width=wide?'min(100%,700px)':'');wide?x.setTransform(0,2,-2,0,1500,0):x.setTransform(2,0,0,2,0,0)}
 addEventListener('resize',size);
-function draw(){x.drawImage(table||(table=makeTable()),0,0,400,750);const c=B[0];if(!moving&&!over){const dx=Math.cos(ang),dy=Math.sin(ang);let t=0,hit;
+function draw(){x.drawImage(table||(table=makeTable()),0,0,400,750);const c=B[0];if(remoteAim&&!moving&&!over&&onlinePlayerIndex!==turn){const dx=Math.cos(remoteAim.angle),dy=Math.sin(remoteAim.angle);x.save();x.setLineDash([7,5]);x.strokeStyle='#ffd36a';x.lineWidth=2;x.beginPath();x.moveTo(c.x,c.y);x.lineTo(c.x+dx*260,c.y+dy*260);x.stroke();x.setLineDash([]);x.restore()}if(!moving&&!over){const dx=Math.cos(ang),dy=Math.sin(ang);let t=0,hit;
 while(t<800&&!hit){t+=1;const px=c.x+dx*t,py=c.y+dy*t;hit=B.find(b=>b.n&&!b.in&&Math.hypot(b.x-px,b.y-py)<2*R);if(px<L+R||px>L+W-R||py<T+R||py>T+H-R)break}
 const gx=c.x+dx*t,gy=c.y+dy*t;x.strokeStyle='#fff';x.lineWidth=1.2;x.beginPath();x.moveTo(c.x,c.y);x.lineTo(gx,gy);
 if(hit){const a=Math.atan2(hit.y-gy,hit.x-gx);x.moveTo(hit.x,hit.y);x.lineTo(hit.x+Math.cos(a)*45,hit.y+Math.sin(a)*45)}x.stroke();x.beginPath();x.arc(gx,gy,R,0,7);x.stroke();
@@ -202,8 +209,9 @@ const g=8+ +pull*.6;x.strokeStyle='#d9a866';x.lineWidth=5;x.beginPath();x.moveTo
 if(moving||over)for(const b of B)if(!b.in)ball(b)}
 function pos(e){const c=$('c'),r=$('wrap').getBoundingClientRect(),w=c.offsetWidth,h=c.offsetHeight,t=(wide?0:tilt)*Math.PI/180,sx=e.clientX-r.left-r.width/2,sy=e.clientY-r.top-r.height/2;
 const Y=sy*900/(900*Math.cos(t)+sy*Math.sin(t)),X=sx*(900-Y*Math.sin(t))/900,a=X/w+.5,b=Y/h+.5;return wide?{x:b*400,y:(1-a)*750}:{x:a*400,y:b*750}}
+function sendAim(){if(!onlineActive||!onlineStarted||onlinePlayerIndex!==turn||!onlineRoom)return;const now=performance.now();if(now-lastAimSent<45)return;lastAimSent=now;onlineRoom.send('aim',{angle:ang,power:pull})}
 function move(e){if(!drag)return;const p=pos(e),c=B[0];if(drag=='ball'){const n={x:Math.max(L+R,Math.min(L+W-R,p.x)),y:Math.max(T+R,Math.min(T+H-R,p.y))};
-if(!B.some(b=>b.n&&!b.in&&Math.hypot(b.x-n.x,b.y-n.y)<2*R))Object.assign(c,n)}else ang=Math.atan2(p.y-c.y,p.x-c.x)}
+if(!B.some(b=>b.n&&!b.in&&Math.hypot(b.x-n.x,b.y-n.y)<2*R))Object.assign(c,n)}else ang=Math.atan2(p.y-c.y,p.x-c.x);sendAim()}
 $('c').onpointerdown=e=>{if(busy())return;const p=pos(e);drag=hand&&Math.hypot(p.x-B[0].x,p.y-B[0].y)<28?'ball':'aim';$('c').setPointerCapture(e.pointerId);move(e)};
 $('c').onpointermove=move;$('c').onpointerup=$('c').onpointercancel=()=>drag=null;
 let py=null,wy=null;
@@ -224,12 +232,12 @@ $('new').onclick=()=>{reset();document.body.classList.remove('open')};
 $('mode').onclick=()=>{cpu=!cpu;reset();document.body.classList.remove('open')};
 $('exit').onclick=async()=>{document.body.classList.remove('open');if(document.fullscreenElement){try{await document.exitFullscreen()}catch(e){}}history.back()};
 size();reset();
-async function connectOnline(mode){
+async function connectOnline(mode,providedCode){
  if(onlineConnecting||onlineActive)return;
  onlineConnecting=true;$('online-status').textContent='Connecting to Cloudflare multiplayer…';
  try{
-  const playerName=$('online-name').value.trim()||'Player';
-  const code=mode==='create'?makeOnlineCode():$('room-code').value.trim().toUpperCase();
+  const playerName=($('entry-name').value||$('online-name').value).trim()||'Player';
+  const code=providedCode||(mode==='create'?makeOnlineCode():$('entry-code').value.trim().toUpperCase());
   if(mode==='join'&&!code)throw new Error('Room code enter karein.');
   const wsUrl='wss://royal-8-pool.umiicreations8.workers.dev/room/'+code+'?mode='+mode+'&name='+encodeURIComponent(playerName);
   const socket=new WebSocket(wsUrl);
@@ -257,23 +265,42 @@ async function connectOnline(mode){
     const players=data.players||[];onlinePlayerIndex=players.findIndex(p=>p.sessionId===onlineRoom.sessionId);onlineStarted=!!data.started;
     $('online-status').textContent=data.started?'Connected · '+(onlinePlayerIndex===0?'Player 1':'Player 2')+' · Room '+data.roomCode:'Room '+data.roomCode+' · Opponent ka intezar…';
     $('room-code').value=data.roomCode||code;
-    if(data.started){turn=data.turn||0;msg='Online match shuru! '+(turn===onlinePlayerIndex?'Aapki baari':'Opponent ki baari');ui()}
-   }else if(packet.type==='shot'){
+    if(data.started){turn=data.turn||0;remoteAim=null;$('match-entry').hidden=true;msg='Online match shuru! '+(turn===onlinePlayerIndex?'Aapki baari':'Opponent ki baari');ui()}
+   }else if(packet.type==='aim'){remoteAim=data;msg='Opponent aim set kar raha hai';ui()}else if(packet.type==='shot'){
     onlineApplyingShot=true;turn=onlinePlayerIndex===0?1:0;ang=Number(data.angle)||0;
     if(data.spin)spin=[Number(data.spin.x)||0,Number(data.spin.y)||0];
     shoot(Math.max(0,Math.min(100,Number(data.power)||0)));onlineApplyingShot=false;
     msg='Opponent shot khel raha hai';ui();
    }else if(packet.type==='turn'){
     if(data?.snapshot?.balls?.length===B.length)data.snapshot.balls.forEach((v,i)=>{B[i].x=v.x;B[i].y=v.y;B[i].vx=v.vx;B[i].vy=v.vy;B[i].in=!!v.in;B[i].ux=B[i].uy=0});
-    moving=false;turn=Number(data.turn)===1?1:0;ui();
+    moving=false;turn=Number(data.turn)===1?1:0;remoteAim=null;ui();
    }else if(packet.type==='game-over'){over=true;moving=false;msg=data.result||'Game over';ui()}
-   else if(packet.type==='opponent-left'){$('online-status').textContent='Opponent disconnect ho gaya';msg='Opponent left the game';ui()}
+   else if(packet.type==='opponent-left'){over=true;moving=false;$('online-status').textContent='Opponent left · YOU WIN';msg='🏆 Opponent game chhor gaya — AAP JEET GAYE!';$('match-state').textContent='Opponent left · You win!';ui()}
   });
   socket.addEventListener('close',()=>{if(onlineActive){onlineActive=false;onlineStarted=false;onlinePlayerIndex=-1;$('online-status').textContent='Disconnected'}});
  }catch(err){$('online-status').textContent='Connection failed: '+(err?.message||'Unknown error');if(onlineRoom?.socket?.readyState<2)onlineRoom.socket.close();onlineRoom=null;onlineActive=false}
  finally{onlineConnecting=false}
 }
-function makeOnlineCode(){return Math.random().toString(36).slice(2,6).toUpperCase()}
+function makeOnlineCode(){return Math.random().toString(36).slice(2,7).toUpperCase()}
+async function quickMatch(){
+ if(matchSocket||onlineConnecting||onlineActive)return;
+ const nm=($('entry-name').value||'Player').trim()||'Player';$('match-state').textContent='🔎 Available player dhoond rahe hain…';$('quick-match').disabled=true;
+ try{
+  const s=new WebSocket('wss://royal-8-pool.umiicreations8.workers.dev/matchmake?name='+encodeURIComponent(nm));matchSocket=s;
+  s.addEventListener('message',e=>{let p;try{p=JSON.parse(e.data)}catch{return}
+   if(p.type==='queued')$('match-state').textContent='⏳ '+p.data.message+' Aap queue mein hain…';
+   if(p.type==='match-found'){const d=p.data;$('match-state').textContent='Opponent mil gaya! Connecting…';matchSocket=null;s.close();connectOnline(d.mode,d.roomCode)}
+  });
+  s.addEventListener('error',()=>{$('match-state').textContent='Matchmaking connection failed. Dobara try karein.';$('quick-match').disabled=false;matchSocket=null});
+  s.addEventListener('close',()=>{if(matchSocket===s)matchSocket=null});
+ }catch(e){$('match-state').textContent='Connection failed';$('quick-match').disabled=false;matchSocket=null}
+}
+$('quick-match').onclick=quickMatch;
+$('private-create').onclick=()=>connectOnline('create');
+$('private-join').onclick=()=>{$('private-controls').hidden=!$('private-controls').hidden;$('match-state').textContent='Room code enter karein';};
+$('private-join-go').onclick=()=>connectOnline('join',$('entry-code').value.trim().toUpperCase());
+$('play-computer').onclick=()=>{$('match-entry').hidden=true;cpu=true;reset()};
+
 $('create-room').onclick=()=>connectOnline('create');
 $('join-room').onclick=()=>connectOnline('join');
 $('copy-room').onclick=()=>{const v=$('room-code').value; if(navigator.clipboard?.writeText)navigator.clipboard.writeText(v).then(()=>$('online-status').textContent='Room code copied: '+v).catch(()=>{$('room-code').select();$('online-status').textContent='Code select karke copy karein'})};
