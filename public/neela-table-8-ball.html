@@ -233,7 +233,7 @@ async function connectOnline(mode){
   const client=new Client(serverUrl),playerName=$('online-name').value.trim()||'Player';
   const code=$('room-code').value.trim().toUpperCase();
   if(mode==='join'&&!code)throw new Error('Room code enter karein.');
-  onlineRoom=mode==='create'?await client.create('pool',{roomCode:makeOnlineCode(),name:playerName}):await client.join('pool',{roomCode:code,name:playerName});
+  onlineRoom=mode==='create'?await client.create('pool',{roomCode:makeOnlineCode(),name:playerName}):await client.joinOrCreate('pool',{roomCode:code,name:playerName});
   onlineActive=true;cpu=false;onlineRoom.send('ready',{name:playerName});
   const updateLobby=state=>{
    const players=state.players||[];onlinePlayerIndex=players.findIndex(p=>p.sessionId===onlineRoom.sessionId);onlineStarted=!!state.started;
