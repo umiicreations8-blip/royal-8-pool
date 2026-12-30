@@ -226,36 +226,51 @@ $('exit').onclick=async()=>{document.body.classList.remove('open');if(document.f
 size();reset();
 async function connectOnline(mode){
  if(onlineConnecting||onlineActive)return;
- onlineConnecting=true;$('online-status').textContent='Connecting to multiplayer server…';
+ onlineConnecting=true;$('online-status').textContent='Connecting to Cloudflare multiplayer…';
  try{
-  const {Client}=await import('https://esm.sh/@colyseus/sdk@0.18.11');
-  const serverUrl='wss://royal-8-pool-multiplayer.onrender.com';
-  const client=new Client(serverUrl),playerName=$('online-name').value.trim()||'Player';
-  const code=$('room-code').value.trim().toUpperCase();
+  const playerName=$('online-name').value.trim()||'Player';
+  const code=mode==='create'?makeOnlineCode():$('room-code').value.trim().toUpperCase();
   if(mode==='join'&&!code)throw new Error('Room code enter karein.');
-  onlineRoom=mode==='create'?await client.create('pool',{roomCode:makeOnlineCode(),name:playerName}):await client.joinOrCreate('pool',{roomCode:code,name:playerName});
-  onlineActive=true;cpu=false;onlineRoom.send('ready',{name:playerName});
-  const updateLobby=state=>{
-   const players=state.players||[];onlinePlayerIndex=players.findIndex(p=>p.sessionId===onlineRoom.sessionId);onlineStarted=!!state.started;
-   $('online-status').textContent=state.started?'Connected · '+(onlinePlayerIndex===0?'Player 1':'Player 2')+' · Room '+state.roomCode:'Room '+state.roomCode+' · Opponent ka intezar…';
-   $('room-code').value=state.roomCode;$('copy-room').hidden=false;$('leave-room').hidden=false;
-   $('create-room').hidden=true;$('join-room').hidden=true;
-   if(state.started){turn=state.turn||0;msg='Online match shuru! '+(turn===onlinePlayerIndex?'Aapki baari':'Opponent ki baari');ui()}
+  const wsUrl='wss://royal-8-pool-multiplayer.umiicreations8-blip.workers.dev/room/'+code+'?mode='+mode+'&name='+encodeURIComponent(playerName);
+  const socket=new WebSocket(wsUrl);
+  onlineRoom={
+   socket,sessionId:null,
+   send(type,data){if(socket.readyState===WebSocket.OPEN)socket.send(JSON.stringify({type,data}));},
+   leave(){return new Promise(resolve=>{if(socket.readyState===WebSocket.CLOSED){resolve();return;}socket.addEventListener('close',resolve,{once:true});socket.close(1000,'Player left');})}
   };
-  onlineRoom.onMessage('lobby',updateLobby);
-  onlineRoom.onMessage('shot',data=>{
-   if(!onlineActive||!data)return;
-   onlineApplyingShot=true;turn=onlinePlayerIndex===0?1:0;ang=Number(data.angle)||0;
-   if(data.spin)spin=[Number(data.spin.x)||0,Number(data.spin.y)||0];
-   shoot(Math.max(0,Math.min(100,Number(data.power)||0)));onlineApplyingShot=false;
-   msg='Opponent shot khel raha hai';ui();
+  await new Promise((resolve,reject)=>{
+   const timeout=setTimeout(()=>reject(new Error('Server response timeout. Dobara try karein.')),15000);
+   socket.addEventListener('open',()=>{clearTimeout(timeout);resolve()},{once:true});
+   socket.addEventListener('error',()=>{clearTimeout(timeout);reject(new Error('Cloudflare server connect nahi hua.'))},{once:true});
+   socket.addEventListener('close',event=>{if(!onlineActive){clearTimeout(timeout);reject(new Error(event.reason||'Room unavailable. Code check karein.'))}},{once:true});
   });
-  onlineRoom.onMessage('turn',data=>{if(data?.snapshot?.balls?.length===B.length){data.snapshot.balls.forEach((v,i)=>{B[i].x=v.x;B[i].y=v.y;B[i].vx=v.vx;B[i].vy=v.vy;B[i].in=!!v.in;B[i].ux=B[i].uy=0})}moving=false;turn=Number(data.turn)===1?1:0;ui()});
-  onlineRoom.onMessage('game-over',data=>{over=true;moving=false;msg=data.result||'Game over';ui()});
-  onlineRoom.onMessage('opponent-left',()=>{$('online-status').textContent='Opponent disconnect ho gaya';msg='Opponent left the game';ui()});
-  onlineRoom.onLeave(()=>{if(onlineActive){onlineActive=false;onlinePlayerIndex=-1;$('online-status').textContent='Disconnected';}});
-  if(mode==='create')$('online-status').textContent='Room create ho gaya · code share karein';
- }catch(err){$('online-status').textContent='Connection failed: '+(err?.message||'Unknown error');onlineRoom=null;onlineActive=false}
+  onlineActive=true;cpu=false;
+  socket.addEventListener('message',event=>{
+   let packet;try{packet=JSON.parse(event.data)}catch{return}
+   const data=packet.data||{};
+   if(packet.type==='welcome'){
+    onlineRoom.sessionId=data.playerId;$('room-code').value=data.roomCode||code;
+    $('online-status').textContent='Room '+(data.roomCode||code)+' · Opponent ka intezar…';
+    $('copy-room').hidden=false;$('leave-room').hidden=false;$('create-room').hidden=true;$('join-room').hidden=true;
+    onlineRoom.send('ready',{name:playerName});
+   }else if(packet.type==='lobby'){
+    const players=data.players||[];onlinePlayerIndex=players.findIndex(p=>p.sessionId===onlineRoom.sessionId);onlineStarted=!!data.started;
+    $('online-status').textContent=data.started?'Connected · '+(onlinePlayerIndex===0?'Player 1':'Player 2')+' · Room '+data.roomCode:'Room '+data.roomCode+' · Opponent ka intezar…';
+    $('room-code').value=data.roomCode||code;
+    if(data.started){turn=data.turn||0;msg='Online match shuru! '+(turn===onlinePlayerIndex?'Aapki baari':'Opponent ki baari');ui()}
+   }else if(packet.type==='shot'){
+    onlineApplyingShot=true;turn=onlinePlayerIndex===0?1:0;ang=Number(data.angle)||0;
+    if(data.spin)spin=[Number(data.spin.x)||0,Number(data.spin.y)||0];
+    shoot(Math.max(0,Math.min(100,Number(data.power)||0)));onlineApplyingShot=false;
+    msg='Opponent shot khel raha hai';ui();
+   }else if(packet.type==='turn'){
+    if(data?.snapshot?.balls?.length===B.length)data.snapshot.balls.forEach((v,i)=>{B[i].x=v.x;B[i].y=v.y;B[i].vx=v.vx;B[i].vy=v.vy;B[i].in=!!v.in;B[i].ux=B[i].uy=0});
+    moving=false;turn=Number(data.turn)===1?1:0;ui();
+   }else if(packet.type==='game-over'){over=true;moving=false;msg=data.result||'Game over';ui()}
+   else if(packet.type==='opponent-left'){$('online-status').textContent='Opponent disconnect ho gaya';msg='Opponent left the game';ui()}
+  });
+  socket.addEventListener('close',()=>{if(onlineActive){onlineActive=false;onlineStarted=false;onlinePlayerIndex=-1;$('online-status').textContent='Disconnected'}});
+ }catch(err){$('online-status').textContent='Connection failed: '+(err?.message||'Unknown error');if(onlineRoom?.socket?.readyState<2)onlineRoom.socket.close();onlineRoom=null;onlineActive=false}
  finally{onlineConnecting=false}
 }
 function makeOnlineCode(){return Math.random().toString(36).slice(2,6).toUpperCase()}
