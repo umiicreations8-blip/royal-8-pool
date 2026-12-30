@@ -216,10 +216,10 @@ $('c').onpointerdown=e=>{if(busy())return;const p=pos(e);drag=hand&&Math.hypot(p
 $('c').onpointermove=move;$('c').onpointerup=$('c').onpointercancel=()=>drag=null;
 let py=null,wy=null;
 $('pb').onpointerdown=e=>{if(busy())return;py=wide?e.clientY:e.clientX;$('pb').setPointerCapture(e.pointerId)};
-$('pb').onpointermove=e=>{if(py===null)return;pull=Math.max(0,Math.min(100,((wide?e.clientY:e.clientX)-py)*(wide?1:-1)/($('pb')[wide?'clientHeight':'clientWidth']*.8)*100));bar()};
+$('pb').onpointermove=e=>{if(py===null)return;pull=Math.max(0,Math.min(100,((wide?e.clientY:e.clientX)-py)*(wide?1:-1)/($('pb')[wide?'clientHeight':'clientWidth']*.8)*100));bar();sendAim()};
 $('pb').onpointerup=()=>{const p=pull;py=null;pull=0;if(p>4&&!busy())shoot(p);bar()};$('pb').onpointercancel=()=>{py=null;pull=0;bar()};
 $('wh').onpointerdown=e=>{wy=wide?e.clientY:e.clientX;$('wh').setPointerCapture(e.pointerId)};
-$('wh').onpointermove=e=>{if(wy===null||busy())return;const n=wide?e.clientY:e.clientX,d=n-wy;wy=n;ang+=d*.0025;gear+=d;$('wh').style[wide?'backgroundPositionY':'backgroundPositionX']=gear+'px'};
+$('wh').onpointermove=e=>{if(wy===null||busy())return;const n=wide?e.clientY:e.clientX,d=n-wy;wy=n;ang+=d*.0025;gear+=d;$('wh').style[wide?'backgroundPositionY':'backgroundPositionX']=gear+'px';sendAim()};
 $('wh').onpointerup=$('wh').onpointercancel=()=>wy=null;
 $('view').onclick=()=>{tilt=0;$('view').textContent='2D view';size()};$('new').onclick=reset;
 $('mode').onclick=()=>{cpu=!cpu;$('mode').textContent=cpu?'Computer ke saath':'2 players';reset()};
@@ -258,12 +258,12 @@ async function connectOnline(mode,providedCode){
    const data=packet.data||{};
    if(packet.type==='welcome'){
     onlineRoom.sessionId=data.playerId;$('room-code').value=data.roomCode||code;
-    $('online-status').textContent='Room '+(data.roomCode||code)+' · Opponent ka intezar…';
+    $('online-status').textContent='Room '+(data.roomCode||code)+' · Opponent ka intezar…';$('match-state').textContent='Room '+(data.roomCode||code)+' ready — opponent ka intezar…';
     $('copy-room').hidden=false;$('leave-room').hidden=false;$('create-room').hidden=true;$('join-room').hidden=true;
     onlineRoom.send('ready',{name:playerName});
    }else if(packet.type==='lobby'){
     const players=data.players||[];onlinePlayerIndex=players.findIndex(p=>p.sessionId===onlineRoom.sessionId);onlineStarted=!!data.started;
-    $('online-status').textContent=data.started?'Connected · '+(onlinePlayerIndex===0?'Player 1':'Player 2')+' · Room '+data.roomCode:'Room '+data.roomCode+' · Opponent ka intezar…';
+    $('online-status').textContent=data.started?'Connected · '+(onlinePlayerIndex===0?'Player 1':'Player 2')+' · Room '+data.roomCode:'Room '+data.roomCode+' · Opponent ka intezar…';$('match-state').textContent=data.started?'Opponent mil gaya! Match starting…':'Room '+data.roomCode+' ready — opponent ka intezar…';
     $('room-code').value=data.roomCode||code;
     if(data.started){turn=data.turn||0;remoteAim=null;$('match-entry').hidden=true;msg='Online match shuru! '+(turn===onlinePlayerIndex?'Aapki baari':'Opponent ki baari');ui()}
    }else if(packet.type==='aim'){remoteAim=data;msg='Opponent aim set kar raha hai';ui()}else if(packet.type==='shot'){
@@ -272,7 +272,7 @@ async function connectOnline(mode,providedCode){
     shoot(Math.max(0,Math.min(100,Number(data.power)||0)));onlineApplyingShot=false;
     msg='Opponent shot khel raha hai';ui();
    }else if(packet.type==='turn'){
-    if(data?.snapshot?.balls?.length===B.length)data.snapshot.balls.forEach((v,i)=>{B[i].x=v.x;B[i].y=v.y;B[i].vx=v.vx;B[i].vy=v.vy;B[i].in=!!v.in;B[i].ux=B[i].uy=0});
+    remoteAim=null;if(data?.snapshot?.balls?.length===B.length)data.snapshot.balls.forEach((v,i)=>{B[i].x=v.x;B[i].y=v.y;B[i].vx=v.vx;B[i].vy=v.vy;B[i].in=!!v.in;B[i].ux=B[i].uy=0});
     moving=false;turn=Number(data.turn)===1?1:0;remoteAim=null;ui();
    }else if(packet.type==='game-over'){over=true;moving=false;msg=data.result||'Game over';ui()}
    else if(packet.type==='opponent-left'){over=true;moving=false;$('online-status').textContent='Opponent left · YOU WIN';msg='🏆 Opponent game chhor gaya — AAP JEET GAYE!';$('match-state').textContent='Opponent left · You win!';ui()}
