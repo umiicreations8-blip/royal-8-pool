@@ -149,7 +149,7 @@ const objs=pot.filter(n=>n);let keep=false;
 if(!grp&&!foul&&objs.length){grp=turn?[1-type(objs[0]),type(objs[0])]:[type(objs[0]),1-type(objs[0])]}
 if(grp&&!foul)keep=objs.some(n=>type(n)==grp[turn]);
 if(c.in){c.in=false;c.x=200;c.y=T+H*.75;while(B.some(b=>b!=c&&!b.in&&Math.hypot(b.x-c.x,b.y-c.y)<2*R))c.x=L+R+Math.random()*(W-2*R)}
-if(!keep)turn=1-turn;if(onlineActive&&endedBy===onlinePlayerIndex)onlineRoom?.send("turn",turn);hand=foul;msg=foul?'Foul! '+name(turn)+': safed ball kahin bhi rakhein':name(turn)+' ki baari';ui();
+if(!keep)turn=1-turn;if(onlineActive&&endedBy===onlinePlayerIndex)onlineRoom?.send("turn",{turn,snapshot:{balls:B.map(b=>({n:b.n,x:b.x,y:b.y,vx:b.vx,vy:b.vy,in:b.in}))}});hand=foul;msg=foul?'Foul! '+name(turn)+': safed ball kahin bhi rakhein':name(turn)+' ki baari';ui();
 if(cpu&&turn)timer=setTimeout(ai,900)}
 function clear(a,b,skip){const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy;return B.every(o=>{if(o.in||!o.n||o==skip)return true;const t=Math.max(0,Math.min(1,((o.x-a.x)*dx+(o.y-a.y)*dy)/l));return Math.hypot(a.x+dx*t-o.x,a.y+dy*t-o.y)>2*R-1})}
 let nth=0;
@@ -250,7 +250,7 @@ async function connectOnline(mode){
    shoot(Math.max(0,Math.min(100,Number(data.power)||0)));onlineApplyingShot=false;
    msg='Opponent shot khel raha hai';ui();
   });
-  onlineRoom.onMessage('turn',data=>{turn=Number(data.turn)===1?1:0;ui()});
+  onlineRoom.onMessage('turn',data=>{if(data?.snapshot?.balls?.length===B.length){data.snapshot.balls.forEach((v,i)=>{B[i].x=v.x;B[i].y=v.y;B[i].vx=v.vx;B[i].vy=v.vy;B[i].in=!!v.in;B[i].ux=B[i].uy=0})}moving=false;turn=Number(data.turn)===1?1:0;ui()});
   onlineRoom.onMessage('game-over',data=>{over=true;moving=false;msg=data.result||'Game over';ui()});
   onlineRoom.onMessage('opponent-left',()=>{$('online-status').textContent='Opponent disconnect ho gaya';msg='Opponent left the game';ui()});
   onlineRoom.onLeave(()=>{if(onlineActive){onlineActive=false;onlinePlayerIndex=-1;$('online-status').textContent='Disconnected';}});
@@ -263,5 +263,5 @@ $('create-room').onclick=()=>connectOnline('create');
 $('join-room').onclick=()=>connectOnline('join');
 $('copy-room').onclick=()=>{const v=$('room-code').value; if(navigator.clipboard?.writeText)navigator.clipboard.writeText(v).then(()=>$('online-status').textContent='Room code copied: '+v).catch(()=>{$('room-code').select();$('online-status').textContent='Code select karke copy karein'})};
 $('leave-room').onclick=async()=>{if(onlineRoom)await onlineRoom.leave();onlineRoom=null;onlineActive=false;onlineStarted=false;onlinePlayerIndex=-1;cpu=false;reset();$('online-status').textContent='Online multiplayer: disconnected';$('create-room').hidden=false;$('join-room').hidden=false;$('copy-room').hidden=true;$('leave-room').hidden=true;};
-(function loop(){if(moving)step();draw();requestAnimationFrame(loop)})();
+let lastFrame=0,physicsDebt=0;function loop(now){if(!lastFrame)lastFrame=now;physicsDebt+=Math.min(100,now-lastFrame);lastFrame=now;while(physicsDebt>=1000/60){if(moving)step();physicsDebt-=1000/60}draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
 </script></body></html>
