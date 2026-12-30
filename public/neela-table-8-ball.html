@@ -316,5 +316,5 @@ $('create-room').onclick=()=>connectOnline('create');
 $('join-room').onclick=()=>connectOnline('join');
 $('copy-room').onclick=()=>{const v=$('room-code').value; if(navigator.clipboard?.writeText)navigator.clipboard.writeText(v).then(()=>$('online-status').textContent='Room code copied: '+v).catch(()=>{$('room-code').select();$('online-status').textContent='Code select karke copy karein'})};
 $('leave-room').onclick=()=>returnToLobby('Aap lobby mein wapas aa gaye.');
-let lastFrame=0,physicsDebt=0;function loop(now){if(!lastFrame)lastFrame=now;physicsDebt+=Math.min(100,now-lastFrame);lastFrame=now;while(physicsDebt>=1000/60){if(moving)step();physicsDebt-=1000/60}draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+let lastFrame=0,physicsDebt=0;function loop(now){if(document.hidden){lastFrame=now;physicsDebt=0;requestAnimationFrame(loop);return}if(!lastFrame)lastFrame=now;physicsDebt+=Math.min(100,now-lastFrame);lastFrame=now;while(physicsDebt>=1000/60){if(moving)step();physicsDebt-=1000/60}draw();requestAnimationFrame(loop)}document.addEventListener('visibilitychange',()=>{lastFrame=0;physicsDebt=0});requestAnimationFrame(loop);
 </script></body></html>
