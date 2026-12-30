@@ -5,6 +5,7 @@ export class PoolRoom {
     this.players = [];
     this.started = false;
     this.turn = 0;
+    this.roomCode = "";
   }
 
   async fetch(request) {
@@ -13,6 +14,7 @@ export class PoolRoom {
       return new Response("Royal 8 Pool room is ready", { status: 200 });
     }
     const mode = url.searchParams.get("mode");
+    this.roomCode = url.searchParams.get("room") || this.roomCode;
     const name = safeName(url.searchParams.get("name"), "Player");
     if (mode === "create" && this.players.length) return new Response("Room already exists", { status: 409 });
     if (mode === "join" && !this.players.length) return new Response("Room not found. Check room code.", { status: 404 });
@@ -28,8 +30,8 @@ export class PoolRoom {
     server.addEventListener("close", () => this.remove(server));
     server.addEventListener("error", () => this.remove(server));
     if (this.players.length === 2) this.started = true;
+    this.send(server, "welcome", { playerId: player.id, roomCode: this.roomCode });
     this.broadcast("lobby", this.lobby());
-    this.send(server, "welcome", { playerId: player.id, roomCode: url.searchParams.get("room") });
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -67,7 +69,7 @@ export class PoolRoom {
   }
 
   lobby() {
-    return { roomCode: this.ctx.id.name || "", players: this.players.map(p => ({ sessionId: p.id, name: p.name })), turn: this.turn, started: this.started };
+    return { roomCode: this.roomCode, players: this.players.map(p => ({ sessionId: p.id, name: p.name })), turn: this.turn, started: this.started };
   }
   send(socket, type, data) {
     if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type, data }));
