@@ -200,7 +200,7 @@ g.putImageData(d,0,0);return c}
 function ball(b){const s=x.createRadialGradient(b.x+4,b.y+5,3,b.x+4,b.y+5,R+4);s.addColorStop(0,'#000a');s.addColorStop(1,'#0000');disc(b.x+4,b.y+5,R+4,s);x.drawImage(b.img||(b.img=sprite(b)),b.x-R,b.y-R,2*R,2*R)}
 let table,wide,tilt=0,pull=0,gear=0;const busy=()=>moving||over||(cpu&&turn==1)||(onlineActive&&(!onlineStarted||onlinePlayerIndex!==turn));function bar(){$('fill').style[wide?'height':'width']=pull+'%';$('stick').style.transform='translate'+(wide?'Y':'X')+'('+pull*.8+'%)'}function size(){wide=innerWidth>innerHeight;document.body.classList.toggle('land',wide);$('fill').style.cssText='';const c=$('c');c.width=wide?1500:800;c.height=wide?800:1500;if(wide){const availableH=Math.max(1,innerHeight-16),scale=Math.min(innerWidth/.82,availableH/.36),tableW=scale*.675,tableH=scale*.36,top=(innerHeight-tableH)/2,root=document.documentElement.style,px=n=>n+'px';root.setProperty('--table-left',px((innerWidth-tableW)/2));root.setProperty('--table-top',px(top));root.setProperty('--table-width',px(tableW));root.setProperty('--table-height',px(tableH));root.setProperty('--pb-left',px(innerWidth/2-scale*.429));root.setProperty('--pb-width',px(scale*.029));root.setProperty('--pb-top',px(top+tableH*.12));root.setProperty('--pb-height',px(tableH*.66));root.setProperty('--wh-left',px(innerWidth/2+scale*.394));root.setProperty('--wh-width',px(scale*.042));root.setProperty('--wh-top',px(top+tableH*.10));root.setProperty('--wh-height',px(tableH*.76));root.setProperty('--pipe-left',px(innerWidth/2+scale*.344));root.setProperty('--pipe-width',px(scale*.032));root.setProperty('--pipe-top',px(top+tableH*.12));root.setProperty('--pipe-height',px(tableH*.78));root.setProperty('--pipe-ball',px(scale*.0187));root.setProperty('--pipe-font',px(scale*.01));c.style.width='var(--table-width)'}else{c.style.width=Math.max(220,Math.min(innerWidth-24,(innerHeight-420)*.533))+'px'}c.style.transform=tilt&&!wide?'perspective(900px) rotateX('+tilt+'deg)':'';c.style.boxShadow=tilt&&!wide?'0 6px 0 #4a220f,0 14px 0 #2a1208,0 24px 24px #0008':'';document.querySelectorAll('.row').forEach(r=>r.style.width=wide?'min(100%,700px)':'');wide?x.setTransform(0,2,-2,0,1500,0):x.setTransform(2,0,0,2,0,0)}
 addEventListener('resize',size);
-function draw(){x.drawImage(table||(table=makeTable()),0,0,400,750);const c=B[0];if(remoteAim&&!moving&&!over&&onlinePlayerIndex!==turn){const dx=Math.cos(remoteAim.angle),dy=Math.sin(remoteAim.angle);x.save();x.setLineDash([7,5]);x.strokeStyle='#ffd36a';x.lineWidth=2;x.beginPath();x.moveTo(c.x,c.y);x.lineTo(c.x+dx*260,c.y+dy*260);x.stroke();x.setLineDash([]);x.restore()}if(!moving&&!over){const dx=Math.cos(ang),dy=Math.sin(ang);let t=0,hit;
+function draw(){x.drawImage(table||(table=makeTable()),0,0,400,750);const c=B[0];if(!moving&&!over){const viewAngle=remoteAim&&onlinePlayerIndex!==turn?remoteAim.angle:ang;const dx=Math.cos(viewAngle),dy=Math.sin(viewAngle);let t=0,hit;
 while(t<800&&!hit){t+=1;const px=c.x+dx*t,py=c.y+dy*t;hit=B.find(b=>b.n&&!b.in&&Math.hypot(b.x-px,b.y-py)<2*R);if(px<L+R||px>L+W-R||py<T+R||py>T+H-R)break}
 const gx=c.x+dx*t,gy=c.y+dy*t;x.strokeStyle='#fff';x.lineWidth=1.2;x.beginPath();x.moveTo(c.x,c.y);x.lineTo(gx,gy);
 if(hit){const a=Math.atan2(hit.y-gy,hit.x-gx);x.moveTo(hit.x,hit.y);x.lineTo(hit.x+Math.cos(a)*45,hit.y+Math.sin(a)*45)}x.stroke();x.beginPath();x.arc(gx,gy,R,0,7);x.stroke();
@@ -230,7 +230,7 @@ $('menu').onclick=()=>{document.body.classList.toggle('open');$('menu').setAttri
 $('view').onclick=()=>{tilt=0;$('view').textContent='2D view';size();document.body.classList.remove('open')};
 $('new').onclick=()=>{reset();document.body.classList.remove('open')};
 $('mode').onclick=()=>{cpu=!cpu;reset();document.body.classList.remove('open')};
-$('exit').onclick=async()=>{document.body.classList.remove('open');if(document.fullscreenElement){try{await document.exitFullscreen()}catch(e){}}history.back()};
+$('exit').onclick=async()=>{document.body.classList.remove('open');await returnToLobby('Lobby mein wapas aa gaye.');if(document.fullscreenElement){try{await document.exitFullscreen()}catch(e){}}};
 size();reset();
 async function connectOnline(mode,providedCode){
  if(onlineConnecting||onlineActive)return;
@@ -274,14 +274,22 @@ async function connectOnline(mode,providedCode){
    }else if(packet.type==='turn'){
     remoteAim=null;if(data?.snapshot?.balls?.length===B.length)data.snapshot.balls.forEach((v,i)=>{B[i].x=v.x;B[i].y=v.y;B[i].vx=v.vx;B[i].vy=v.vy;B[i].in=!!v.in;B[i].ux=B[i].uy=0});
     moving=false;turn=Number(data.turn)===1?1:0;remoteAim=null;ui();
-   }else if(packet.type==='game-over'){over=true;moving=false;msg=data.result||'Game over';ui()}
-   else if(packet.type==='opponent-left'){over=true;moving=false;$('online-status').textContent='Opponent left · YOU WIN';msg='🏆 Opponent game chhor gaya — AAP JEET GAYE!';$('match-state').textContent='Opponent left · You win!';ui()}
+   }else if(packet.type==='game-over'){over=true;moving=false;const won=data.winner===onlineRoom?.sessionId;msg=won?'🏆 AAP JEET GAYE!':'Match finished · Aap haar gaye';$('match-state').textContent=msg;ui();setTimeout(()=>returnToLobby(msg),3000)}
+   else if(packet.type==='opponent-left'){over=true;moving=false;$('online-status').textContent='Opponent left · YOU WIN';msg='🏆 Opponent game chhor gaya — AAP JEET GAYE!';$('match-state').textContent=msg;ui();setTimeout(()=>returnToLobby(msg),3000)}
   });
   socket.addEventListener('close',()=>{if(onlineActive){onlineActive=false;onlineStarted=false;onlinePlayerIndex=-1;$('online-status').textContent='Disconnected'}});
  }catch(err){$('online-status').textContent='Connection failed: '+(err?.message||'Unknown error');if(onlineRoom?.socket?.readyState<2)onlineRoom.socket.close();onlineRoom=null;onlineActive=false}
  finally{onlineConnecting=false}
 }
-function makeOnlineCode(){return Math.random().toString(36).slice(2,7).toUpperCase()}
+async function returnToLobby(status='Match finished. Lobby mein wapas aa rahe hain…'){
+ clearTimeout(timer);
+ const room=onlineRoom;onlineRoom=null;onlineActive=false;onlineStarted=false;onlinePlayerIndex=-1;remoteAim=null;onlineApplyingShot=false;drag=null;pull=0;bar();
+ if(matchSocket){try{matchSocket.close(1000,'Return to lobby')}catch(e){}matchSocket=null}
+ if(room?.socket&&room.socket.readyState<2){try{room.socket.close(1000,'Return to lobby')}catch(e){}}
+ cpu=false;reset();$('match-entry').hidden=false;$('match-state').textContent=status;$('quick-match').disabled=false;
+ $('online-status').textContent='Online multiplayer: disconnected';$('create-room').hidden=false;$('join-room').hidden=false;$('copy-room').hidden=true;$('leave-room').hidden=true;
+ $('entry-code').value='';$('room-code').value='';document.body.classList.remove('open');
+}\nfunction makeOnlineCode(){return Math.random().toString(36).slice(2,7).toUpperCase()}
 async function quickMatch(){
  if(matchSocket||onlineConnecting||onlineActive)return;
  const nm=($('entry-name').value||'Player').trim()||'Player';$('match-state').textContent='🔎 Available player dhoond rahe hain…';$('quick-match').disabled=true;
@@ -304,6 +312,6 @@ $('play-computer').onclick=()=>{$('match-entry').hidden=true;cpu=true;reset()};
 $('create-room').onclick=()=>connectOnline('create');
 $('join-room').onclick=()=>connectOnline('join');
 $('copy-room').onclick=()=>{const v=$('room-code').value; if(navigator.clipboard?.writeText)navigator.clipboard.writeText(v).then(()=>$('online-status').textContent='Room code copied: '+v).catch(()=>{$('room-code').select();$('online-status').textContent='Code select karke copy karein'})};
-$('leave-room').onclick=async()=>{if(onlineRoom)await onlineRoom.leave();onlineRoom=null;onlineActive=false;onlineStarted=false;onlinePlayerIndex=-1;cpu=false;reset();$('online-status').textContent='Online multiplayer: disconnected';$('create-room').hidden=false;$('join-room').hidden=false;$('copy-room').hidden=true;$('leave-room').hidden=true;};
+$('leave-room').onclick=()=>returnToLobby('Aap lobby mein wapas aa gaye.');
 let lastFrame=0,physicsDebt=0;function loop(now){if(!lastFrame)lastFrame=now;physicsDebt+=Math.min(100,now-lastFrame);lastFrame=now;while(physicsDebt>=1000/60){if(moving)step();physicsDebt-=1000/60}draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
 </script></body></html>
