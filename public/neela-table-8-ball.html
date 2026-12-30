@@ -291,7 +291,8 @@ async function returnToLobby(status='Match finished. Lobby mein wapas aa rahe ha
  cpu=false;reset();$('match-entry').hidden=false;$('match-state').textContent=status;$('quick-match').disabled=false;
  $('online-status').textContent='Online multiplayer: disconnected';$('create-room').hidden=false;$('join-room').hidden=false;$('copy-room').hidden=true;$('leave-room').hidden=true;
  $('entry-code').value='';$('room-code').value='';document.body.classList.remove('open');
-}\nfunction makeOnlineCode(){return Math.random().toString(36).slice(2,7).toUpperCase()}
+}
+function makeOnlineCode(){return Math.random().toString(36).slice(2,7).toUpperCase()}
 async function quickMatch(){
  if(matchSocket||onlineConnecting||onlineActive)return;
  const nm=($('entry-name').value||'Player').trim()||'Player';$('match-state').textContent='🔎 Available player dhoond rahe hain…';$('quick-match').disabled=true;
