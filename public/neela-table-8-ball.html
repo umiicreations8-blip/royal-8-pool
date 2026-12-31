@@ -141,6 +141,7 @@ window.addEventListener('message',event=>{
 
  $('lobby-player-id').textContent=data.player.id||'';
  $('lobby-player-coins').textContent='🪙 '+Number(data.player.coins||0).toLocaleString();
+ window.royal8PlayerId=data.player.id||'';
  $('side-name0').textContent=data.player.id||'Player';
 });
 let landscapeRequested=false;
