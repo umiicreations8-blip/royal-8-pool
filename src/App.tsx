@@ -114,7 +114,7 @@ export default function App() {
   </form></main>;
 
   return <main className={`game-shell ${tab === "home" ? "play-lobby" : ""}`}>
-    <header className="player-bar"><div><small>ROYAL 8 POOL</small><span className="player-id">{profile?.playerId || makePlayerId(user.uid)}</span></div><div className="coin-pill">🪙 {profile?.coins ?? "…"}</div><button type="button" className="wallet-nav-button" onClick={()=>setTab("wallet")}>WALLET</button><button className="logout" onClick={()=>signOut(auth)}>Logout</button></header>
+    <header className="player-bar"><div><small>ROYAL 8 POOL</small><span className="player-id">{profile?.playerId || makePlayerId(user.uid)}</span></div><div className="coin-pill">🪙 {profile?.coins ?? "…"}</div><button type="button" className="wallet-nav-button" onClick={()=>setTab("wallet")}>WALLET</button>{isAdmin&&<button type="button" className="wallet-nav-button" onClick={()=>setTab("admin")}>ADMIN</button>}<button className="logout" onClick={()=>signOut(auth)}>Logout</button></header>
     <nav className="hub-nav">{([...(["home","friends","rooms","wallet"] as const), ...(isAdmin ? ["admin" as const] : [])]).map(t=><button className={tab===t?"selected":""} key={t} onClick={()=>setTab(t)}>{({home:"Play",friends:"Find Player",rooms:"Rooms",wallet:"Wallet",admin:"Admin"})[t]}</button>)}</nav>
 
     {tab==="friends" && <section className="hub-panel"><h2>Find a player</h2><p>Search by the exact Royal 8 Pool ID. Friend challenges will be connected to the live room service in the next integration step.</p><input placeholder="Enter player ID e.g. R8P-12345678" /><button className="gold-button" disabled>SEARCH PLAYER</button></section>}
