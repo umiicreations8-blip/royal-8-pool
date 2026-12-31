@@ -91,6 +91,7 @@ export default function App() {
       } else {
         const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
         await ensureProfile(cred.user, cred.user.displayName || "Player");
+        if (cred.user.email?.toLowerCase() === ADMIN_EMAIL) setTab("admin");
       }
     } catch (e) { setError(e instanceof Error ? e.message : "Login failed"); }
     finally { setBusy(false); }
