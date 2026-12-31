@@ -59,7 +59,7 @@ export default function App() {
   }, []);
   useEffect(() => {
     if (!user || !isAdmin) { setRequests([]); return; }
-    return onSnapshot(collection(db, "walletRequests"), snap => { setRequests(snap.docs.map(d => ({ id: d.id, ...d.data() } as WalletRequest))); setWalletMsg(""); }, e => setWalletMsg("Wallet requests load nahi ho sakin: " + e.code + " — " + e.message));
+    return onSnapshot(collection(db, "walletRequests"), snap => { setRequests(snap.docs.map(d => ({ id: d.id, ...d.data() } as WalletRequest))); }, e => setWalletMsg("ADMIN REQUEST ERROR: " + e.code + " — " + e.message));
   }, [user, isAdmin]);
   useEffect(() => {
     if (!user) { setProfile(null); return; }
@@ -100,7 +100,33 @@ export default function App() {
   }
 
   async function submitWallet(type:"topup"|"withdraw") {
-    if(!user)return;const n=Number(amount);if(!Number.isInteger(n)||n<10||n>1000000){setWalletMsg("10 se 1,000,000 coins tak amount enter karein.");return;}if(type==="topup"&&!proof){setWalletMsg("Payment screenshot select karein.");return;}if(type==="withdraw"&&!/^03\d{9}$/.test(jazzNumber.replace(/[\s-]/g,""))){setWalletMsg("Valid JazzCash number enter karein.");return;}setWalletBusy(true);setWalletMsg("");try{const requestRef=doc(collection(db,"walletRequests"));let proofUrl="";if(type==="topup"&&proof){const fr=storageRef(storage,"paymentProofs/"+user.uid+"/"+requestRef.id);await uploadBytes(fr,proof);proofUrl=await getDownloadURL(fr);}await runTransaction(db,async tx=>{tx.set(requestRef,{uid:user.uid,playerId:profile?.playerId||makePlayerId(user.uid),displayName:profile?.displayName||user.displayName||"Player",type,amount:n,status:"pending",proofUrl,jazzCashNumber:type==="withdraw"?jazzNumber.replace(/[\s-]/g,""):"",createdAt:serverTimestamp()});});setWalletMsg((type==="topup"?"Top-up":"Withdrawal")+" request successfully submit ho gayi! Amount: "+n+" coins. Admin approval ka intezar karein.");setAmount("");setJazzNumber("");setProof(null);if(proofInputRef.current)proofInputRef.current.value="";}catch(e){setWalletMsg(e instanceof Error?e.message:"Request submit nahi hui.");}finally{setWalletBusy(false)}}
+    if(!user) return;
+    const n=Number(amount);
+    if(!Number.isInteger(n)||n<10||n>1000000){setWalletMsg("10 se 1,000,000 coins tak amount enter karein.");return;}
+    if(type==="topup"&&!proof){setWalletMsg("Payment screenshot select karein.");return;}
+    if(type==="topup"&&proof&&proof.size>5*1024*1024){setWalletMsg("Screenshot 5 MB se chhota select karein.");return;}
+    if(type==="withdraw"&&!/^03\\d{9}$/.test(jazzNumber.replace(/[\\s-]/g,""))){setWalletMsg("Valid JazzCash number enter karein.");return;}
+    setWalletBusy(true);setWalletMsg(type==="topup"?"Screenshot upload ho raha hai…":"Withdrawal request submit ho rahi hai…");
+    try {
+      const requestRef=doc(collection(db,"walletRequests"));
+      let proofUrl="";
+      if(type==="topup"&&proof){
+        const fr=storageRef(storage,"paymentProofs/"+user.uid+"/"+requestRef.id);
+        await uploadBytes(fr,proof,{contentType:proof.type||"image/jpeg"});
+        proofUrl=await getDownloadURL(fr);
+      }
+      setWalletMsg("Request database mein save ho rahi hai…");
+      await runTransaction(db,async tx=>{
+        tx.set(requestRef,{uid:user.uid,playerId:profile?.playerId||makePlayerId(user.uid),displayName:profile?.displayName||user.displayName||"Player",type,amount:n,status:"pending",proofUrl,jazzCashNumber:type==="withdraw"?jazzNumber.replace(/[\\s-]/g,""):"",createdAt:serverTimestamp()});
+      });
+      setAmount("");setJazzNumber("");setProof(null);
+      if(proofInputRef.current) proofInputRef.current.value="";
+      setWalletMsg((type==="topup"?"Top-up":"Withdrawal")+" request successfully submit ho gayi! Request ID: "+requestRef.id+". Admin approval ka intezar karein.");
+    } catch(e) {
+      const err=e as {code?:string;message?:string};
+      setWalletMsg("REQUEST FAILED"+(err.code?" ("+err.code+")":"")+": "+(err.message||"Dobara try karein."));
+    } finally { setWalletBusy(false); }
+  }
   async function findPlayer(){setAdminBusy(true);try{const q=query(collection(db,"players"),where("playerId","==",playerSearch.trim().toUpperCase()));const snap=await getDocs(q);if(snap.empty){setAdminPlayer(null);setWalletMsg("Player ID nahi mili.");}else{const d=snap.docs[0];setAdminPlayer({uid:d.id,player:d.data() as Player});}}catch(e){setWalletMsg(e instanceof Error?e.message:"Search failed");}finally{setAdminBusy(false)}}
   async function changeCoins(delta:number){if(!adminPlayer)return;setAdminBusy(true);try{await runTransaction(db,async tx=>{const r=doc(db,"players",adminPlayer.uid);const snap=await tx.get(r);if(!snap.exists())throw new Error("Player missing");const next=(Number(snap.data().coins)||0)+delta;if(next<0)throw new Error("Coins zero se kam nahi ho sakte");tx.update(r,{coins:next});});setAdminPlayer(v=>v?{...v,player:{...v.player,coins:v.player.coins+delta}}:v);setWalletMsg("Coins update ho gaye.");}catch(e){setWalletMsg(e instanceof Error?e.message:"Coin update failed");}finally{setAdminBusy(false)}}
   async function toggleBlockPlayer(){if(!adminPlayer)return;setAdminBusy(true);try{const blocked=!adminPlayer.player.blocked;await runTransaction(db,async tx=>{tx.update(doc(db,"players",adminPlayer.uid),{blocked});});setAdminPlayer(v=>v?{...v,player:{...v.player,blocked}}:v);setWalletMsg(blocked?"Player block kar diya gaya.":"Player unblock kar diya gaya.");}catch(e){setWalletMsg(e instanceof Error?e.message:"Block status update nahi hua.");}finally{setAdminBusy(false)}}
