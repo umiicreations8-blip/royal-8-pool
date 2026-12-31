@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, updateProfile, type User } from "firebase/auth";
 import { collection, doc, getDocs, onSnapshot, query, runTransaction, serverTimestamp, where } from "firebase/firestore";
 import { getDownloadURL, getStorage, ref as storageRef, uploadBytes } from "firebase/storage";
@@ -12,6 +12,7 @@ const makePlayerId = (uid: string) => "R8P-" + uid.replace(/[^a-z0-9]/gi, "").sl
 
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
+  const initialAuthCheck = useRef(false);
   const [profile, setProfile] = useState<Player | null>(null);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -24,7 +25,18 @@ export default function App() {
   const [amount,setAmount]=useState("100"); const [jazzNumber,setJazzNumber]=useState(""); const [proof,setProof]=useState<File|null>(null); const [walletBusy,setWalletBusy]=useState(false); const [walletMsg,setWalletMsg]=useState("");
   const [requests,setRequests]=useState<WalletRequest[]>([]); const [playerSearch,setPlayerSearch]=useState(""); const [adminPlayer,setAdminPlayer]=useState<{uid:string;player:Player}|null>(null); const [coinEdit,setCoinEdit]=useState("100"); const [adminBusy,setAdminBusy]=useState(false);
 
-  useEffect(() => onAuthStateChanged(auth, setUser), []);
+  useEffect(() => onAuthStateChanged(auth, async currentUser => {
+    // Firebase may restore a previous session automatically. Require an explicit
+    // LOGIN button press whenever the game page is opened or refreshed.
+    if (!initialAuthCheck.current) {
+      initialAuthCheck.current = true;
+      if (currentUser) {
+        try { await signOut(auth); } finally { setUser(null); }
+        return;
+      }
+    }
+    setUser(currentUser);
+  }), []);
   useEffect(() => {
     const frame = document.querySelector<HTMLIFrameElement>("#game-frame iframe");
     frame?.contentWindow?.postMessage({
