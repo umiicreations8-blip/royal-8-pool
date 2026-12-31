@@ -128,7 +128,7 @@ export default function App() {
     if(!Number.isInteger(n)||n<10||n>1000000){setWalletMsg("10 se 1,000,000 coins tak amount enter karein.");return;}
     if(type==="topup"&&!proof){setWalletMsg("Payment screenshot select karein.");return;}
     if(type==="topup"&&proof&&proof.size>5*1024*1024){setWalletMsg("Screenshot 5 MB se chhota select karein.");return;}
-    if(type==="withdraw"&&!/^03\\d{9}$/.test(jazzNumber.replace(/[\\s-]/g,""))){setWalletMsg("Valid JazzCash number enter karein.");return;}
+    if(type==="withdraw"&&!/^03\d{9}$/.test(jazzNumber.replace(/[\s-]/g,""))){setWalletMsg("Valid JazzCash number enter karein.");return;}
     setWalletBusy(true);setWalletMsg(type==="topup"?"Screenshot upload ho raha hai…":"Withdrawal request submit ho rahi hai…");
     try {
       const requestRef=doc(collection(db,"walletRequests"));
@@ -139,7 +139,7 @@ export default function App() {
       }
       setWalletMsg("Request database mein save ho rahi hai…");
       await runTransaction(db,async tx=>{
-        tx.set(requestRef,{uid:user.uid,playerId:profile?.playerId||makePlayerId(user.uid),displayName:profile?.displayName||user.displayName||"Player",type,amount:n,status:"pending",proofUrl,jazzCashNumber:type==="withdraw"?jazzNumber.replace(/[\\s-]/g,""):"",createdAt:serverTimestamp()});
+        tx.set(requestRef,{uid:user.uid,playerId:profile?.playerId||makePlayerId(user.uid),displayName:profile?.displayName||user.displayName||"Player",type,amount:n,status:"pending",proofUrl,jazzCashNumber:type==="withdraw"?jazzNumber.replace(/[\s-]/g,""):"",createdAt:serverTimestamp()});
       });
       setAmount("");setJazzNumber("");setProof(null);
       if(proofInputRef.current) proofInputRef.current.value="";
