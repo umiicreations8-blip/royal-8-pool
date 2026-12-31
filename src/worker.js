@@ -8,7 +8,7 @@ export class PoolRoom {
     if(!this.players.length){this.autoRoom=auto;this.stake=requestedStake;}
     const conflict=(mode==="create"&&this.players.length&&!this.autoRoom)||(mode==="join"&&!this.players.length&&!auto)||(this.players.length>0&&effectiveStake!==this.stake)||(this.players.length>=2);
     const pair=new WebSocketPair(); const client=pair[0],server=pair[1]; server.accept();
-    if(conflict){server.send(JSON.stringify({type:"room-error",data:{message:mode==="create"?"This room code is already in use. Choose another code.":mode==="join"&&!this.players.length?"Room not found. Check the code.":requestedStake!==this.stake?"This table has a different entry amount.":"Room is full."}}));server.close(4409,"Room unavailable");return new Response(null,{status:101,webSocket:client});}
+    if(conflict){server.send(JSON.stringify({type:"room-error",data:{message:mode==="create"?"This room code is already in use. Choose another code.":mode==="join"&&!this.players.length?"Room not found. Check the code.":effectiveStake!==this.stake?"This table has a different entry amount.":"Room is full."}}));server.close(4409,"Room unavailable");return new Response(null,{status:101,webSocket:client});}
     const player={id:crypto.randomUUID(),name,playerId:"",socket:server}; this.players.push(player); this.sessions.set(server,player);
     server.addEventListener("message",e=>this.message(server,e.data));
     server.addEventListener("close",()=>this.remove(server)); server.addEventListener("error",()=>this.remove(server));
