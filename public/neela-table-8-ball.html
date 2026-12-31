@@ -297,6 +297,7 @@ async function connectOnline(mode,providedCode,autoMatch=false,stake=0){
    const data=packet.data||{};
    if(packet.type==='room-error'){$('match-state').textContent=data.message||'Room unavailable. Doosra code try karein.';onlineActive=false;onlineConnecting=false;onlineRoom=null;$('quick-match').disabled=false;try{socket.close()}catch(e){}return;}
    if(packet.type==='welcome'){
+    if(Number(data.stake||0)>Number(window.royal8PlayerCoins||0)){ $('match-state').textContent='Is room ka bet aapke wallet se zyada hai. Room join nahi ho saka.';onlineActive=false;onlineConnecting=false;onlineRoom=null;$('quick-match').disabled=false;try{socket.close(1000,'Insufficient coins')}catch(e){}return; }
     onlineRoom.sessionId=data.playerId;
     $('match-state').textContent='Room '+(data.roomCode||code)+' ready — opponent ka intezar…';
     
