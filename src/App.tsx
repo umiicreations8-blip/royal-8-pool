@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, updateProfile, type User } from "firebase/auth";
+import { onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, type User } from "firebase/auth";
 import { collection, doc, getDocs, onSnapshot, query, runTransaction, serverTimestamp, where } from "firebase/firestore";
 import { getDownloadURL, getStorage, ref as storageRef, uploadBytes } from "firebase/storage";
 import { auth, db } from "./lib/firebase";
@@ -14,7 +14,6 @@ export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const initialAuthCheck = useRef(false);
   const [profile, setProfile] = useState<Player | null>(null);
-  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [register, setRegister] = useState(false);
@@ -88,8 +87,7 @@ export default function App() {
     try {
       if (register) {
         const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
-        await updateProfile(cred.user, { displayName: name.trim() || "Player" });
-        await ensureProfile(cred.user, name);
+        await ensureProfile(cred.user, "Player");
       } else {
         const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
         await ensureProfile(cred.user, cred.user.displayName || "Player");
@@ -108,7 +106,6 @@ export default function App() {
     <div className="brand-ball">🎱</div><div className="eyebrow">ROYAL 8 POOL</div>
     <h1>{register ? "Create your account" : "Welcome back"}</h1>
     <p>Your player identity, coins and private matches in one place.</p>
-    {register && <input aria-label="Player name" placeholder="Player name" value={name} onChange={e=>setName(e.target.value)} maxLength={18} required />}
     <input aria-label="Email" type="email" placeholder="Email address" value={email} onChange={e=>setEmail(e.target.value)} required />
     <input aria-label="Password" type="password" placeholder="Password (6+ characters)" value={password} onChange={e=>setPassword(e.target.value)} minLength={6} required />
     {error && <div className="account-error">{error}</div>}
@@ -117,13 +114,14 @@ export default function App() {
   </form></main>;
 
   return <main className={`game-shell ${tab === "home" ? "play-lobby" : ""}`}>
-    <header className="player-bar"><div><small>ROYAL 8 POOL</small><strong>{profile?.displayName || user.displayName || "Player"}</strong><span className="player-id">{profile?.playerId || makePlayerId(user.uid)}</span></div><div className="coin-pill">🪙 {profile?.coins ?? "…"}</div><button className="logout" onClick={()=>signOut(auth)}>Logout</button></header>
+    <header className="player-bar"><div><small>ROYAL 8 POOL</small><span className="player-id">{profile?.playerId || makePlayerId(user.uid)}</span></div><div className="coin-pill">🪙 {profile?.coins ?? "…"}</div><button className="logout" onClick={()=>signOut(auth)}>Logout</button></header>
     <nav className="hub-nav">{([...(["home","friends","rooms","wallet"] as const), ...(isAdmin ? ["admin" as const] : [])]).map(t=><button className={tab===t?"selected":""} key={t} onClick={()=>setTab(t)}>{({home:"Play",friends:"Find Player",rooms:"Rooms",wallet:"Wallet",admin:"Admin"})[t]}</button>)}</nav>
 
     {tab==="friends" && <section className="hub-panel"><h2>Find a player</h2><p>Search by the exact Royal 8 Pool ID. Friend challenges will be connected to the live room service in the next integration step.</p><input placeholder="Enter player ID e.g. R8P-12345678" /><button className="gold-button" disabled>SEARCH PLAYER</button></section>}
     {tab==="rooms" && <section className="hub-panel"><h2>Public rooms</h2><p>Public room discovery is being connected to the Cloudflare room registry. Private room codes continue to work in the game lobby.</p></section>}
     {tab==="wallet" && <section className="hub-panel wallet-panel"><h2>Coin wallet</h2><div className="wallet-total">🪙 {profile?.coins ?? "…"}</div><p>JazzCash wallet · Top-up and withdrawal requests</p><div className="wallet-grid"><article><h3>Buy coins</h3><p>JazzCash payment karein aur receipt screenshot upload karein.</p><label>Coins amount</label><input type="number" min="10" max="1000000" value={amount} onChange={e=>setAmount(e.target.value)}/><div className="jazz-info"><strong>JazzCash payment details</strong><br/><span>Account name: <b>Muhammad UMAIR</b></span><br/><span>JazzCash number: <b>03099988810</b></span><button type="button" className="copy-jazz" onClick={()=>{if(navigator.clipboard?.writeText){navigator.clipboard.writeText("03099988810").then(()=>setWalletMsg("JazzCash number copy ho gaya." )).catch(()=>setWalletMsg("Number: 03099988810"));}else setWalletMsg("JazzCash number: 03099988810");}}>COPY NUMBER</button><small>Coins payment isi number par bhejein. Screenshot upload karke top-up request submit karein.</small></div><label>Payment screenshot</label><input type="file" accept="image/*" onChange={e=>setProof(e.target.files?.[0]||null)}/>{proof&&<p>{proof.name}</p>}<button className="gold-button" disabled={walletBusy} onClick={()=>submitWallet("topup")}>SUBMIT TOP-UP</button></article><article><h3>Withdraw coins</h3><p>Coins JazzCash account par bhejne ki request karein.</p><label>Coins amount</label><input type="number" min="10" max="1000000" value={amount} onChange={e=>setAmount(e.target.value)}/><label>JazzCash number</label><input inputMode="numeric" placeholder="03XXXXXXXXX" value={jazzNumber} onChange={e=>setJazzNumber(e.target.value)}/><button className="gold-button" disabled={walletBusy} onClick={()=>submitWallet("withdraw")}>REQUEST WITHDRAWAL</button></article></div>{walletMsg&&<p className="hub-note">{walletMsg}</p>}<small>Requests pending rahengi jab tak admin manually verify aur approve na kare.</small></section>}
-    {tab==="admin"&&isAdmin&&<section className="hub-panel admin-panel"><h2>Admin control centre</h2><p>Wallet approvals aur player coin management.</p><h3>Player coins edit karein</h3><div className="admin-search"><input placeholder="Player ID" value={playerSearch} onChange={e=>setPlayerSearch(e.target.value)}/><button className="gold-button" disabled={adminBusy} onClick={findPlayer}>SEARCH</button></div>{adminPlayer&&<article className="request-card"><b>{adminPlayer.player.displayName} · {adminPlayer.player.playerId}</b><p>Balance: {adminPlayer.player.coins} coins</p><input type="number" value={coinEdit} onChange={e=>setCoinEdit(e.target.value)}/><button disabled={adminBusy} onClick={()=>changeCoins(Math.abs(Number(coinEdit)||0))}>ADD COINS</button><button disabled={adminBusy} onClick={()=>changeCoins(-Math.abs(Number(coinEdit)||0))}>DEDUCT COINS</button></article>}<h3>Wallet requests</h3>{requests.filter(r=>r.status==="pending").map(r=><article className="request-card" key={r.id}><b>{r.type==="topup"?"TOP-UP":"WITHDRAW"} · {r.amount} coins</b><span>{r.displayName} · {r.playerId}</span>{r.jazzCashNumber&&<span>JazzCash: {r.jazzCashNumber}</span>}{r.type==="topup"&&<div className="admin-proof"><strong>Player payment screenshot</strong>{r.proofUrl?<a href={r.proofUrl} target="_blank" rel="noreferrer"><img src={r.proofUrl} alt={`Payment proof uploaded by ${r.displayName}`} /><span>OPEN FULL SCREEN</span></a>:<span>Screenshot link available nahi hai.</span>}</div>}<button disabled={adminBusy} onClick={()=>reviewRequest(r,true)}>APPROVE</button><button disabled={adminBusy} onClick={()=>reviewRequest(r,false)}>REJECT</button></article>)}{walletMsg&&<p className="hub-note">{walletMsg}</p>}</section>}
+    {tab==="admin"&&isAdmin&&<section className="hub-panel admin-panel"><h2>Admin control centre</h2><p>Wallet approvals aur player coin management.</p><h3>Player coins edit karein</h3><div className="admin-search"><input placeholder="Player ID" value={playerSearch} onChange={e=>setPlayerSearch(e.target.value)}/><button className="gold-button" disabled={adminBusy} onClick={findPlayer}>SEARCH</button></div>{adminPlayer&&<article className="request-card"><b>{adminPlayer.player.displayName} · {adminPlayer.player.playerId}</b><p>Balance: {adminPlayer.player.coins} coins</p><input type="number" value={coinEdit} onChange={e=>setCoinEdit(e.target.value)}/><button disabled={adminBusy} onClick={()=>changeCoins(Math.abs(Number(coinEdit)||0))}>ADD COINS</button><button disabled={adminBusy} onClick={()=>changeCoins(-Math.abs(Number(coinEdit)||0))}>DEDUCT COINS</button></article>}<h3>Wallet requests</h3>{requests.filter(r=>r.status==="pending").map(r=><article className="request-card" key={r.id}><b>{r.type==="topup"?"TOP-UP":"WITHDRAW"} · {r.amount} coins</b><span>Player ID: {r.playerId}</span>{r.jazzCashNumber&&<span>JazzCash: {r.jazzCashNumber}</span>}{r.type==="topup"&&<div className="admin-proof"><strong>Player payment screenshot</strong>{r.proofUrl?<a href={r.proofUrl} target="_blank" rel="noreferrer"><img src={r.proofUrl} alt={`Payment proof uploaded by ${r.displayName}`} /><span>OPEN FULL SCREEN</span></a>:<span>Screenshot link available nahi hai.</span>}</div>}<button disabled={adminBusy} onClick={()=>reviewRequest(r,true)}>APPROVE</button><button disabled={adminBusy} onClick={()=>reviewRequest(r,false)}>REJECT</button></article>)}{walletMsg&&<p className="hub-note">{walletMsg}</p>}</section>}
+    {tab==="home" && <button type="button" className="wallet-shortcut" onClick={()=>setTab("wallet")}>🪙 WALLET · {profile?.coins ?? "…"}</button>}
     <div id="game-frame" className="game-frame"><iframe title="Royal 8 Pool game" src="./neela-table-8-ball.html" allow="fullscreen" onLoad={e=>e.currentTarget.contentWindow?.postMessage({type:"royal8:player-profile",player:{name:profile?.displayName||user.displayName||"Player",id:profile?.playerId||makePlayerId(user.uid),coins:profile?.coins??0}},"*")} /></div>
   </main>;
 }
