@@ -87,10 +87,12 @@ export default function App() {
     try {
       if (register) {
         const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
-        await cred.user.getIdToken(true);\n        await ensureProfile(cred.user, "Player");
+        await cred.user.getIdToken(true);
+        await ensureProfile(cred.user, "Player");
       } else {
         const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
-        await cred.user.getIdToken(true);\n        await ensureProfile(cred.user, cred.user.displayName || "Player");
+        await cred.user.getIdToken(true);
+        await ensureProfile(cred.user, cred.user.displayName || "Player");
         if (cred.user.email?.toLowerCase() === ADMIN_EMAIL) setTab("admin");
       }
     } catch (e) { setError(e instanceof Error ? e.message : "Login failed"); }
