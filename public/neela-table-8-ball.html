@@ -71,7 +71,7 @@ body.open #menu-panel{display:flex;flex-direction:column}
  .row:last-of-type{display:none!important}
 }
 .land .row:first-of-type{display:none!important}
-.land #players-side{display:flex;position:fixed;z-index:6;left:5px;top:50%;transform:translateY(-50%);width:clamp(54px,6.5vw,76px);flex-direction:column;gap:10px;align-items:stretch}.land .player-card{display:block;position:relative;inset:auto;width:100%;box-sizing:border-box;padding:7px 3px;border:1px solid #ffffff45;border-radius:11px;background:linear-gradient(145deg,#24495beF,#102b3bea);color:#fff;text-align:center;font:600 clamp(9px,1.05vw,12px)/1.2 system-ui;box-shadow:0 4px 14px #0008}.land .player-avatar{font-size:clamp(20px,2.2vw,27px);line-height:1.25}.land .player-name{font-weight:700;overflow-wrap:anywhere}.land .player-bet{margin-top:4px;color:#f2c66e;font-size:9px}.land .player-card.active{border:2px solid #ffc247;box-shadow:0 0 12px #ffc24770,0 4px 14px #0008}.land #pipe{background:linear-gradient(90deg,#d8e8f7a8,#5e7c9a88 35%,#eaf5ff9c);box-shadow:0 0 12px #b9d9ff55,inset 0 0 8px #061c35aa;border:2px solid #d8e8f7;border-top:0;border-radius:0 0 18px 18px}.land #pipe:before{content:'POCKET';position:absolute;top:-18px;left:50%;transform:translateX(-50%);font:700 8px system-ui;letter-spacing:1px;color:#fff;text-shadow:0 1px 4px #000;white-space:nowrap}
+.land #players-side{display:flex;position:fixed;z-index:6;left:5px;top:50%;transform:translateY(-50%);width:clamp(54px,6.5vw,76px);flex-direction:column;gap:10px;align-items:stretch}.land .player-card{display:block;position:relative;inset:auto;width:100%;box-sizing:border-box;padding:4px 2px;border:1px solid #ffffff45;border-radius:11px;background:linear-gradient(145deg,#24495beF,#102b3bea);color:#fff;text-align:center;font:600 clamp(9px,1.05vw,12px)/1.2 system-ui;box-shadow:0 4px 14px #0008}.land .player-avatar{font-size:clamp(14px,1.5vw,18px);line-height:1.1}.land .player-name{font-weight:700;font-size:8px;line-height:1.15;overflow-wrap:anywhere}.land .player-bet{margin-top:3px;color:#f2c66e;font-size:8px}.land .player-card.active{border:2px solid #ffc247;box-shadow:0 0 12px #ffc24770,0 4px 14px #0008}.land #pipe{background:linear-gradient(90deg,#d8e8f7a8,#5e7c9a88 35%,#eaf5ff9c);box-shadow:0 0 12px #b9d9ff55,inset 0 0 8px #061c35aa;border:2px solid #d8e8f7;border-top:0;border-radius:0 0 18px 18px}.land #pipe:before{content:'POCKET';position:absolute;top:-18px;left:50%;transform:translateX(-50%);font:700 8px system-ui;letter-spacing:1px;color:#fff;text-shadow:0 1px 4px #000;white-space:nowrap}
 .land #menu{display:block}
 .land #menu-panel{top:54px}
 
@@ -84,13 +84,13 @@ body.open #menu-panel{display:flex;flex-direction:column}
 #match-state{min-height:22px;color:#cdeaff;font-size:13px;margin-top:10px}#match-exit{display:none;position:fixed;z-index:60;right:12px;top:12px;width:auto;padding:10px 15px;background:#9b3038;color:#fff;border:1px solid #ffffff55;border-radius:12px;box-shadow:0 4px 16px #0008}body.online-playing #match-exit{display:block}
 
 /* Compact spin shortcut: keep it on the right edge; open the large picker only when tapped. */
-#spin-row{display:flex!important;position:fixed;z-index:8;right:12px;left:auto;top:50%;bottom:auto;transform:translateY(-50%);width:auto!important;min-width:0;padding:4px;border-radius:12px;background:#173344d9;box-shadow:0 4px 16px #0006;}
+#spin-row{display:flex!important;position:fixed;z-index:8;left:10px;right:auto;top:auto;bottom:10px;transform:none;width:auto!important;min-width:0;padding:3px;border-radius:10px;background:#173344d9;box-shadow:0 4px 16px #0006;}
 #spin-row span{display:none!important}
-#spin-row #sp{display:block;width:34px;height:34px;touch-action:manipulation;cursor:pointer;}
+#spin-row #sp{display:block;width:30px;height:30px;touch-action:manipulation;cursor:pointer;}
 #pop{cursor:crosshair}
 #pop canvas{width:min(210px,62vw)!important;height:auto!important;padding:10px;border-radius:18px;background:linear-gradient(145deg,#24495b,#102b3b);box-shadow:0 12px 40px #0009;}
-@media (orientation:portrait){#spin-row{right:9px;top:54%;}}
-@media (orientation:landscape){body.land #spin-row{right:10px;left:auto;top:50%;bottom:auto;transform:translateY(-50%);}}
+@media (orientation:portrait){#spin-row{left:9px;right:auto;top:auto;bottom:10px;}}
+@media (orientation:landscape){body.land #spin-row{left:10px;right:auto;top:auto;bottom:10px;transform:none;}}
 
 #lobby-player-badge{position:fixed;z-index:55;top:calc(10px + env(safe-area-inset-top,0px));right:12px;display:flex;align-items:flex-end;flex-direction:column;gap:3px;max-width:58vw;padding:9px 12px;border:1px solid #ffffff38;border-radius:13px;background:#0c2638d9;color:#fff;box-shadow:0 5px 18px #0005;backdrop-filter:blur(12px);font:12px system-ui,sans-serif}
 #lobby-player-badge strong{font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -141,6 +141,7 @@ window.addEventListener('message',event=>{
 
  $('lobby-player-id').textContent=data.player.id||'';
  $('lobby-player-coins').textContent='🪙 '+Number(data.player.coins||0).toLocaleString();
+ $('side-name0').textContent=data.player.id||'Player';
 });
 let landscapeRequested=false;
 let onlineRoom=null,onlinePlayerIndex=-1,onlineActive=false,onlineStarted=false,onlineApplyingShot=false,onlineConnecting=false,matchSocket=null,remoteAim=null,lastAimSent=0;
@@ -309,9 +310,9 @@ async function connectOnline(mode,providedCode,autoMatch=false,stake=0){
     onlineRoom.sessionId=data.playerId;$('room-code').value=data.roomCode||code;
     $('online-status').textContent='Room '+(data.roomCode||code)+' · Opponent ka intezar…';$('match-state').textContent='Room '+(data.roomCode||code)+' ready — opponent ka intezar…';
     $('copy-room').hidden=false;$('leave-room').hidden=false;$('create-room').hidden=true;$('join-room').hidden=true;
-    onlineRoom.send('ready',{name:playerName});
+    onlineRoom.send('ready',{name:playerName,playerId:window.royal8PlayerId||''});
    }else if(packet.type==='lobby'){
-    const players=data.players||[];onlinePlayerIndex=players.findIndex(p=>p.sessionId===onlineRoom.sessionId);onlineStarted=!!data.started;
+    const players=data.players||[];onlinePlayerIndex=players.findIndex(p=>p.sessionId===onlineRoom.sessionId);onlineStarted=!!data.started;const own=players[onlinePlayerIndex],opponent=players[1-onlinePlayerIndex];if(own?.playerId)$('side-name0').textContent=own.playerId;if(opponent?.playerId)$('side-name1').textContent=opponent.playerId;
     $('online-status').textContent=data.started?'Connected · '+(onlinePlayerIndex===0?'Player 1':'Player 2')+' · Room '+data.roomCode:'Room '+data.roomCode+' · Opponent ka intezar…';$('match-state').textContent=data.started?'Opponent mil gaya! Match starting…':'Room '+data.roomCode+' ready — opponent ka intezar…';
     $('room-code').value=data.roomCode||code;
     if(data.started){document.body.classList.add('online-playing');turn=data.turn||0;remoteAim=null;$('match-entry').hidden=true;window.parent.postMessage({type:'royal8:match-started'},'*');msg='Online match shuru! '+(turn===onlinePlayerIndex?'Aapki baari':'Opponent ki baari');ui()}
@@ -376,8 +377,3 @@ $('leave-room').onclick=()=>returnToLobby('Aap lobby mein wapas aa gaye.');
 let lastFrame=0,physicsDebt=0;function loop(now){if(document.hidden){lastFrame=now;physicsDebt=0;requestAnimationFrame(loop);return}if(!lastFrame)lastFrame=now;physicsDebt+=Math.min(100,now-lastFrame);lastFrame=now;while(physicsDebt>=1000/60){if(moving)step();physicsDebt-=1000/60}draw();requestAnimationFrame(loop)}document.addEventListener('visibilitychange',()=>{lastFrame=0;physicsDebt=0});requestAnimationFrame(loop);
 </script></body></html>
 
-/* Keep player panels clear of the power bar on landscape phones. */
-.land #players-side{left:2px!important;width:40px!important;z-index:6}
-.land .player-card{padding:6px 2px!important;font-size:9px!important}
-.land .player-avatar{font-size:20px!important}
-.land #pb{z-index:3}
