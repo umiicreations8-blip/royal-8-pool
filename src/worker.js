@@ -24,7 +24,7 @@ export class PoolRoom {
     else if(packet.type==="aim"){if(this.started&&this.players[this.turn]===player&&validAim(data))this.broadcast("aim",{...data,by:player.id},socket)}
     else if(packet.type==="shot"){if(!this.started||this.players[this.turn]!==player||!validShot(data))return;this.broadcast("shot",{...data,by:player.id},socket)}
     else if(packet.type==="turn"){if(!this.started||this.players[this.turn]!==player)return;this.turn=Number(data.turn)===1?1:0;this.broadcast("turn",{turn:this.turn,snapshot:validSnapshot(data.snapshot)?data.snapshot:null})}
-    else if(packet.type==="game-over"){if(!this.started||this.players[this.turn]!==player)return;const winnerId=String(data.winner||"");if(!this.players.some(p=>p.id===winnerId))return;this.broadcast("game-over",{winner:winnerId,result:String(data.result||"finished").slice(0,80)});this.started=false;this.broadcast("lobby",this.lobby())}
+    else if(packet.type==="game-over"){if(!this.started||this.players[this.turn]!==player)return;const opponent=this.players.find(p=>p!==player);if(!opponent)return;const legalEight=data.result==="legal-eight"&&data.legalEight===true&&data.foul===false&&data.scratch===false&&data.firstContact===8&&data.ownBallsLeft===0;const winnerId=legalEight?player.id:opponent.id;if(String(data.winner||"")!==winnerId||String(data.loser||"")!==(legalEight?opponent.id:player.id))return;this.broadcast("game-over",{winner:winnerId,loser:legalEight?opponent.id:player.id,result:legalEight?"legal-eight":"eight-ball-foul-or-early"});this.started=false;this.broadcast("lobby",this.lobby())}
   }
   remove(socket) {
     const player=this.sessions.get(socket);if(!player)return;this.sessions.delete(socket);
