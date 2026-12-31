@@ -274,13 +274,11 @@ $('wh').onpointerup=$('wh').onpointercancel=()=>wy=null;
 const sp=$('sp').getContext('2d');function drawSpin(){sp.setTransform(5,0,0,5,0,0);sp.clearRect(0,0,88,88);sp.fillStyle='#f4f1e6';sp.beginPath();sp.arc(44,44,42,0,7);sp.fill();sp.fillStyle='#d63a2f';sp.beginPath();sp.arc(44+spin[0]*30,44+spin[1]*30,9,0,7);sp.fill()}
 const sb=$('sb'),big=()=>{const g=sb.getContext('2d');g.clearRect(0,0,440,440);g.drawImage($('sp'),0,0)};let sd=false;const pick=e=>{const r=sb.getBoundingClientRect();let a=(e.clientX-r.left)/120-1,b=(e.clientY-r.top)/120-1;const d=Math.max(1,Math.hypot(a,b));spin=[a/d,b/d];drawSpin();big()};
 $('sp').onclick=()=>{$('pop').hidden=false;big()};sb.onpointerdown=e=>{sd=true;sb.setPointerCapture(e.pointerId);pick(e)};sb.onpointermove=e=>{if(sd)pick(e)};sb.onpointerup=()=>{if(!sd)return;sd=false;setTimeout(()=>$('pop').hidden=true,320)};sb.onpointercancel=()=>{sd=false};$('pop').onclick=e=>{if(e.target===$('pop'))$('pop').hidden=true};drawSpin();
-$('view').onclick=()=>{tilt=0;$('view').textContent='2D view';size();document.body.classList.remove('open')};
-$('mode').onclick=()=>{cpu=!cpu;reset();document.body.classList.remove('open')};
 size();reset();
 async function connectOnline(mode,providedCode,autoMatch=false,stake=0){
  requestLandscape();
  if(onlineConnecting||onlineActive)return;
- onlineConnecting=true;$('online-status').textContent='Connecting to Cloudflare multiplayer…';
+
  try{
   const playerName='Player';
   const code=providedCode||(mode==='create'?makeOnlineCode():$('entry-code').value.trim().toUpperCase());
@@ -297,16 +295,16 @@ async function connectOnline(mode,providedCode,autoMatch=false,stake=0){
   socket.addEventListener('message',event=>{
    let packet;try{packet=JSON.parse(event.data)}catch{return}
    const data=packet.data||{};
-   if(packet.type==='room-error'){$('match-state').textContent=data.message||'Room unavailable. Doosra code try karein.';$('online-status').textContent=data.message||'Room unavailable';onlineActive=false;onlineConnecting=false;onlineRoom=null;$('quick-match').disabled=false;try{socket.close()}catch(e){}return;}
+   if(packet.type==='room-error'){$('match-state').textContent=data.message||'Room unavailable. Doosra code try karein.';onlineActive=false;onlineConnecting=false;onlineRoom=null;$('quick-match').disabled=false;try{socket.close()}catch(e){}return;}
    if(packet.type==='welcome'){
-    onlineRoom.sessionId=data.playerId;$('room-code').value=data.roomCode||code;
-    $('online-status').textContent='Room '+(data.roomCode||code)+' · Opponent ka intezar…';$('match-state').textContent='Room '+(data.roomCode||code)+' ready — opponent ka intezar…';
-    $('copy-room').hidden=false;$('leave-room').hidden=false;$('create-room').hidden=true;$('join-room').hidden=true;
+    onlineRoom.sessionId=data.playerId;
+    $('match-state').textContent='Room '+(data.roomCode||code)+' ready — opponent ka intezar…';
+    
     onlineRoom.send('ready',{name:playerName,playerId:window.royal8PlayerId||''});
    }else if(packet.type==='lobby'){
     const players=data.players||[];onlinePlayerIndex=players.findIndex(p=>p.sessionId===onlineRoom.sessionId);onlineStarted=!!data.started;const own=players[onlinePlayerIndex],opponent=players[1-onlinePlayerIndex];onlineRoom.opponentId=opponent?.sessionId||null;if(own?.playerId)$('side-name0').textContent=own.playerId;if(opponent?.playerId)$('side-name1').textContent=opponent.playerId;
-    $('online-status').textContent=data.started?'Connected · '+(onlinePlayerIndex===0?'Player 1':'Player 2')+' · Room '+data.roomCode:'Room '+data.roomCode+' · Opponent ka intezar…';$('match-state').textContent=data.started?'Opponent mil gaya! Match starting…':'Room '+data.roomCode+' ready — opponent ka intezar…';
-    $('room-code').value=data.roomCode||code;
+    $('match-state').textContent=data.started?'Opponent mil gaya! Match starting…':'Room '+data.roomCode+' ready — opponent ka intezar…';
+    
     if(data.started){document.body.classList.add('online-playing');turn=data.turn||0;remoteAim=null;$('match-entry').hidden=true;window.parent.postMessage({type:'royal8:match-started'},'*');msg='Online match shuru! '+(turn===onlinePlayerIndex?'Aapki baari':'Opponent ki baari');ui()}
    }else if(packet.type==='aim'){remoteAim=data;msg='Opponent aim set kar raha hai';ui()}else if(packet.type==='shot'){
     onlineApplyingShot=true;turn=onlinePlayerIndex===0?1:0;ang=Number(data.angle)||0;
@@ -317,7 +315,7 @@ async function connectOnline(mode,providedCode,autoMatch=false,stake=0){
     remoteAim=null;if(data?.snapshot?.balls?.length===B.length)data.snapshot.balls.forEach((v,i)=>{B[i].x=v.x;B[i].y=v.y;B[i].vx=v.vx;B[i].vy=v.vy;B[i].in=!!v.in;B[i].ux=B[i].uy=0});
     moving=false;turn=Number(data.turn)===1?1:0;remoteAim=null;ui();
    }else if(packet.type==='game-over'){over=true;moving=false;const won=data.winner===onlineRoom?.sessionId;msg=won?'🏆 AAP JEET GAYE!':'Match finished · Aap haar gaye';$('match-state').textContent=msg;ui();setTimeout(()=>returnToLobby(msg),3000)}
-   else if(packet.type==='opponent-left'){over=true;moving=false;$('online-status').textContent='Opponent left · YOU WIN';msg='🏆 Opponent game chhor gaya — AAP JEET GAYE!';$('match-state').textContent=msg;ui();setTimeout(()=>returnToLobby(msg),3000)}
+   else if(packet.type==='opponent-left'){over=true;moving=false;msg='🏆 Opponent game chhor gaya — AAP JEET GAYE!';$('match-state').textContent=msg;ui();setTimeout(()=>returnToLobby(msg),3000)}
   });
   await new Promise((resolve,reject)=>{
    const timeout=setTimeout(()=>reject(new Error('Server response timeout. Dobara try karein.')),15000);
@@ -327,8 +325,8 @@ async function connectOnline(mode,providedCode,autoMatch=false,stake=0){
   });
   onlineActive=true;cpu=false;
 
-  socket.addEventListener('close',()=>{if(onlineActive){onlineActive=false;onlineStarted=false;onlinePlayerIndex=-1;$('online-status').textContent='Disconnected'}});
- }catch(err){$('online-status').textContent='Connection failed: '+(err?.message||'Unknown error');$('match-state').textContent='Match connect nahi hua. Code check karke dobara try karein.';$('quick-match').disabled=false;if(onlineRoom?.socket?.readyState<2)onlineRoom.socket.close();onlineRoom=null;onlineActive=false}
+  socket.addEventListener('close',()=>{if(onlineActive){onlineActive=false;onlineStarted=false;onlinePlayerIndex=-1;}});
+ }catch(err){$('match-state').textContent='Match connect nahi hua. Code check karke dobara try karein.';$('quick-match').disabled=false;if(onlineRoom?.socket?.readyState<2)onlineRoom.socket.close();onlineRoom=null;onlineActive=false}
  finally{onlineConnecting=false}
 }
 async function returnToLobby(status='Match finished. Lobby mein wapas aa rahe hain…'){
@@ -338,8 +336,8 @@ async function returnToLobby(status='Match finished. Lobby mein wapas aa rahe ha
  if(matchSocket){try{matchSocket.close(1000,'Return to lobby')}catch(e){}matchSocket=null}
  if(room?.socket&&room.socket.readyState<2){try{room.socket.close(1000,'Return to lobby')}catch(e){}}
  cpu=false;reset();window.parent.postMessage({type:'royal8:lobby'},'*');$('match-entry').hidden=false;$('match-state').textContent=status;$('quick-match').disabled=false;
- $('online-status').textContent='Online multiplayer: disconnected';$('create-room').hidden=false;$('join-room').hidden=false;$('copy-room').hidden=true;$('leave-room').hidden=true;
- $('entry-code').value='';$('room-code').value='';document.body.classList.remove('open');
+
+ 
 }
 function makeOnlineCode(){return Math.random().toString(36).slice(2,7).toUpperCase()}
 async function quickMatch(stake=0){
@@ -363,10 +361,6 @@ $('private-create').onclick=()=>{const bet=Number($('create-room-bet').value);if
 $('private-join-go').onclick=()=>connectOnline('join',$('entry-code').value.trim().toUpperCase(),false,0);
 $('play-computer').onclick=()=>{requestLandscape();$('match-entry').hidden=true;cpu=true;reset()};
 
-$('create-room').onclick=()=>connectOnline('create');
-$('join-room').onclick=()=>connectOnline('join');
-$('copy-room').onclick=()=>{const v=$('room-code').value; if(navigator.clipboard?.writeText)navigator.clipboard.writeText(v).then(()=>$('online-status').textContent='Room code copied: '+v).catch(()=>{$('room-code').select();$('online-status').textContent='Code select karke copy karein'})};
-$('leave-room').onclick=()=>returnToLobby('Aap lobby mein wapas aa gaye.');
 let lastFrame=0,physicsDebt=0;function loop(now){if(document.hidden){lastFrame=now;physicsDebt=0;requestAnimationFrame(loop);return}if(!lastFrame)lastFrame=now;physicsDebt+=Math.min(100,now-lastFrame);lastFrame=now;while(physicsDebt>=1000/60){if(moving)step();physicsDebt-=1000/60}draw();requestAnimationFrame(loop)}document.addEventListener('visibilitychange',()=>{lastFrame=0;physicsDebt=0});requestAnimationFrame(loop);
 </script></body></html>
 
