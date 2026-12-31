@@ -138,7 +138,7 @@ const $=i=>document.getElementById(i),x=$('c').getContext('2d');
 window.addEventListener('message',event=>{
  const data=event.data;
  if(data?.type!=='royal8:player-profile'||!data.player)return;
- $('lobby-player-name').textContent=data.player.name||'Player';
+
  $('lobby-player-id').textContent=data.player.id||'';
  $('lobby-player-coins').textContent='🪙 '+Number(data.player.coins||0).toLocaleString();
 });
