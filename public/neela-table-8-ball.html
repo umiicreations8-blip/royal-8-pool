@@ -290,7 +290,8 @@ async function connectOnline(mode,providedCode,autoMatch=false,stake=0){
  try{
   const playerName=($('entry-name').value||$('online-name').value).trim()||'Player';
   const code=providedCode||(mode==='create'?makeOnlineCode():$('entry-code').value.trim().toUpperCase());
-  if(mode==='join'&&!code)throw new Error('Room code enter karein.');\n  if(mode==='create'&&!/^[A-Z0-9]{4,8}$/.test(code))throw new Error('Room code 4–8 letters/numbers ka hona chahiye.');
+  if(mode==='join'&&!code)throw new Error('Room code enter karein.');
+  if(mode==='create'&&!/^[A-Z0-9]{4,8}$/.test(code))throw new Error('Room code 4–8 letters/numbers ka hona chahiye.');
   const wsUrl='wss://royal-8-pool.umiicreations8.workers.dev/room/'+code+'?mode='+mode+(autoMatch?'&auto=1':'')+'&stake='+encodeURIComponent(stake)+'&name='+encodeURIComponent(playerName);
   const socket=new WebSocket(wsUrl);
   onlineRoom={
