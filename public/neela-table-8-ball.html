@@ -285,6 +285,7 @@ $('mode').onclick=()=>{cpu=!cpu;reset();document.body.classList.remove('open')};
 $('exit').onclick=async()=>{try{await returnToLobby('Lobby mein wapas aa gaye.')}finally{document.body.classList.remove('open');if(document.fullscreenElement){try{await document.exitFullscreen()}catch(e){}}}};
 size();reset();
 async function connectOnline(mode,providedCode,autoMatch=false,stake=0){
+ requestLandscape();
  if(onlineConnecting||onlineActive)return;
  onlineConnecting=true;$('online-status').textContent='Connecting to Cloudflare multiplayer…';
  try{
@@ -338,6 +339,7 @@ async function connectOnline(mode,providedCode,autoMatch=false,stake=0){
  finally{onlineConnecting=false}
 }
 async function returnToLobby(status='Match finished. Lobby mein wapas aa rahe hain…'){
+ landscapeRequested=false;
  clearTimeout(timer);
  const room=onlineRoom;onlineRoom=null;onlineActive=false;onlineStarted=false;onlinePlayerIndex=-1;remoteAim=null;document.body.classList.remove('online-playing');onlineApplyingShot=false;drag=null;pull=0;bar();
  if(matchSocket){try{matchSocket.close(1000,'Return to lobby')}catch(e){}matchSocket=null}
@@ -348,6 +350,7 @@ async function returnToLobby(status='Match finished. Lobby mein wapas aa rahe ha
 }
 function makeOnlineCode(){return Math.random().toString(36).slice(2,7).toUpperCase()}
 async function quickMatch(stake=0){
+ requestLandscape();
  if(matchSocket||onlineConnecting||onlineActive)return;
  const nm=($('entry-name').value||'Player').trim()||'Player';$('match-state').textContent='🔎 Available player dhoond rahe hain…';$('quick-match').disabled=true;
  try{
@@ -364,7 +367,7 @@ document.querySelectorAll('.bet-card').forEach(card=>card.addEventListener('clic
 $('match-exit').onclick=()=>returnToLobby('Match exit kar diya. Lobby mein wapas aa gaye.');
 $('private-create').onclick=()=>connectOnline('create',$('create-room-code').value.trim().toUpperCase(),false,0);
 $('private-join-go').onclick=()=>connectOnline('join',$('entry-code').value.trim().toUpperCase(),false,0);
-$('play-computer').onclick=()=>{$('match-entry').hidden=true;cpu=true;reset()};
+$('play-computer').onclick=()=>{requestLandscape();$('match-entry').hidden=true;cpu=true;reset()};
 
 $('create-room').onclick=()=>connectOnline('create');
 $('join-room').onclick=()=>connectOnline('join');
