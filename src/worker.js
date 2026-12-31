@@ -3,10 +3,10 @@ export class PoolRoom {
   async fetch(request) {
     const url=new URL(request.url);
     if(url.pathname!=="/connect"||request.headers.get("Upgrade")!=="websocket") return new Response("Royal 8 Pool room is ready");
-    const mode=url.searchParams.get("mode"); const auto=url.searchParams.get("auto")==="1"; const requestedStake=Math.max(0,Math.min(1000000,Number(url.searchParams.get("stake"))||0)); this.roomCode=url.searchParams.get("room")||this.roomCode;
+    const mode=url.searchParams.get("mode"); const auto=url.searchParams.get("auto")==="1"; const requestedStake=Math.max(0,Math.min(1000000,Number(url.searchParams.get("stake"))||0)); const effectiveStake=mode==="join"&&this.players.length?this.stake:requestedStake; this.roomCode=url.searchParams.get("room")||this.roomCode;
     const name=safeName(url.searchParams.get("name"),"Player");
     if(!this.players.length){this.autoRoom=auto;this.stake=requestedStake;}
-    const conflict=(mode==="create"&&this.players.length&&!this.autoRoom)||(mode==="join"&&!this.players.length&&!auto)||(this.players.length>0&&requestedStake!==this.stake)||(this.players.length>=2);
+    const conflict=(mode==="create"&&this.players.length&&!this.autoRoom)||(mode==="join"&&!this.players.length&&!auto)||(this.players.length>0&&effectiveStake!==this.stake)||(this.players.length>=2);
     const pair=new WebSocketPair(); const client=pair[0],server=pair[1]; server.accept();
     if(conflict){server.send(JSON.stringify({type:"room-error",data:{message:mode==="create"?"This room code is already in use. Choose another code.":mode==="join"&&!this.players.length?"Room not found. Check the code.":requestedStake!==this.stake?"This table has a different entry amount.":"Room is full."}}));server.close(4409,"Room unavailable");return new Response(null,{status:101,webSocket:client});}
     const player={id:crypto.randomUUID(),name,playerId:"",socket:server}; this.players.push(player); this.sessions.set(server,player);
@@ -24,7 +24,7 @@ export class PoolRoom {
     else if(packet.type==="aim"){if(this.started&&this.players[this.turn]===player&&validAim(data))this.broadcast("aim",{...data,by:player.id},socket)}
     else if(packet.type==="shot"){if(!this.started||this.players[this.turn]!==player||!validShot(data))return;this.broadcast("shot",{...data,by:player.id},socket)}
     else if(packet.type==="turn"){if(!this.started||this.players[this.turn]!==player)return;this.turn=Number(data.turn)===1?1:0;this.broadcast("turn",{turn:this.turn,snapshot:validSnapshot(data.snapshot)?data.snapshot:null})}
-    else if(packet.type==="game-over"){if(!this.started||this.players[this.turn]!==player)return;this.broadcast("game-over",{winner:player.id,result:String(data.result||"finished").slice(0,80)});this.started=false;this.broadcast("lobby",this.lobby())}
+    else if(packet.type==="game-over"){if(!this.started||this.players[this.turn]!==player)return;const winnerId=String(data.winner||"");if(!this.players.some(p=>p.id===winnerId))return;this.broadcast("game-over",{winner:winnerId,result:String(data.result||"finished").slice(0,80)});this.started=false;this.broadcast("lobby",this.lobby())}
   }
   remove(socket) {
     const player=this.sessions.get(socket);if(!player)return;this.sessions.delete(socket);
