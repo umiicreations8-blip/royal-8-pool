@@ -39,5 +39,8 @@ body:has(.game-shell.play-lobby){overflow:hidden}
 .admin-proof{display:flex;flex-direction:column;gap:8px;margin:7px 0;padding:11px;border:1px solid #e9bd6570;border-radius:12px;background:#ffffff08}.admin-proof strong{font-size:12px;color:#f2ce80}.admin-proof a{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:fit-content;text-decoration:none}.admin-proof img{display:block;width:min(100%,260px);max-height:190px;object-fit:contain;border:1px solid #ffffff35;border-radius:9px;background:#071522}.admin-proof span{font-size:11px;color:#9ed5ff}
 
 
-/* Floating wallet access stays visible over the full-screen lobby. */
-.wallet-shortcut{position:fixed;top:14px;right:14px;z-index:1200;border:1px solid #f2cf83a8;border-radius:999px;padding:11px 15px;background:linear-gradient(135deg,#f5d58bE8,#bd842be8);color:#17202a;font-size:12px;font-weight:900;letter-spacing:.04em;box-shadow:0 7px 24px #0007;backdrop-filter:blur(12px)}
+/* Dedicated wallet control lives inside the game header, not as a floating shortcut. */
+.wallet-nav-button{border:1px solid #f2cf83a8;border-radius:10px;padding:9px 13px;background:linear-gradient(135deg,#f5d58b,#bd842b);color:#17202a;font-size:11px;font-weight:900;letter-spacing:.05em;white-space:nowrap}
+.game-shell.play-lobby .player-bar{display:flex!important;position:fixed;top:8px;left:10px;right:10px;z-index:120;max-width:900px;margin:0 auto;background:#061a2acc;backdrop-filter:blur(16px)}
+.game-shell.play-lobby .hub-nav{display:none!important}
+.game-shell.play-lobby .player-bar>div:first-child{display:none}
