@@ -9,7 +9,7 @@ export class PoolRoom {
     const conflict=(mode==="create"&&this.players.length&&!this.autoRoom)||(mode==="join"&&!this.players.length&&!auto)||(this.players.length>0&&requestedStake!==this.stake)||(this.players.length>=2);
     const pair=new WebSocketPair(); const client=pair[0],server=pair[1]; server.accept();
     if(conflict){server.send(JSON.stringify({type:"room-error",data:{message:mode==="create"?"This room code is already in use. Choose another code.":mode==="join"&&!this.players.length?"Room not found. Check the code.":requestedStake!==this.stake?"This table has a different entry amount.":"Room is full."}}));server.close(4409,"Room unavailable");return new Response(null,{status:101,webSocket:client});}
-    const player={id:crypto.randomUUID(),name,socket:server}; this.players.push(player); this.sessions.set(server,player);
+    const player={id:crypto.randomUUID(),name,playerId:"",socket:server}; this.players.push(player); this.sessions.set(server,player);
     server.addEventListener("message",e=>this.message(server,e.data));
     server.addEventListener("close",()=>this.remove(server)); server.addEventListener("error",()=>this.remove(server));
     if(this.players.length===2)this.started=true;
@@ -20,7 +20,7 @@ export class PoolRoom {
     let packet;try{packet=JSON.parse(raw)}catch{return}
     const player=this.sessions.get(socket);if(!player||!packet||typeof packet.type!=="string")return;
     const data=packet.data||{};
-    if(packet.type==="ready"){player.name=safeName(data.name,player.name);this.broadcast("lobby",this.lobby())}
+    if(packet.type==="ready"){player.name=safeName(data.name,player.name);player.playerId=safePlayerId(data.playerId);this.broadcast("lobby",this.lobby())}
     else if(packet.type==="aim"){if(this.started&&this.players[this.turn]===player&&validAim(data))this.broadcast("aim",{...data,by:player.id},socket)}
     else if(packet.type==="shot"){if(!this.started||this.players[this.turn]!==player||!validShot(data))return;this.broadcast("shot",{...data,by:player.id},socket)}
     else if(packet.type==="turn"){if(!this.started||this.players[this.turn]!==player)return;this.turn=Number(data.turn)===1?1:0;this.broadcast("turn",{turn:this.turn,snapshot:validSnapshot(data.snapshot)?data.snapshot:null})}
@@ -32,7 +32,7 @@ export class PoolRoom {
     if(this.started&&this.players.length===1){const winner=this.players[0];this.send(winner.socket,"opponent-left",{winner:winner.id,message:"Opponent left. You win!"})}
     this.started=false;this.broadcast("lobby",this.lobby());
   }
-  lobby(){return{roomCode:this.roomCode,players:this.players.map(p=>({sessionId:p.id,name:p.name})),turn:this.turn,started:this.started}}
+  lobby(){return{roomCode:this.roomCode,players:this.players.map(p=>({sessionId:p.id,name:p.name,playerId:p.playerId})),turn:this.turn,started:this.started}}
   send(socket,type,data){if(socket.readyState===WebSocket.OPEN)socket.send(JSON.stringify({type,data}))}
   broadcast(type,data,except){for(const socket of this.sessions.keys())if(socket!==except)this.send(socket,type,data)}
 }
@@ -62,7 +62,7 @@ export default {async fetch(request,env){
   target.pathname="/connect";target.searchParams.set("room",code);return room.fetch(new Request(target,request));
 }};
 function roomCode(){return Math.random().toString(36).slice(2,7).toUpperCase()}
-function safeName(v,f){return String(v||f||"Player").trim().replace(/[<>]/g,"").slice(0,18)||"Player"}
+function safePlayerId(v){return String(v||"").replace(/[^A-Z0-9-]/gi,"").slice(0,24)}\nfunction safeName(v,f){return String(v||f||"Player").trim().replace(/[<>]/g,"").slice(0,18)||"Player"}
 function validAim(a){return a&&Number.isFinite(a.angle)&&Number.isFinite(a.power)&&a.power>=0&&a.power<=100}
 function validShot(s){return s&&Number.isFinite(s.angle)&&Number.isFinite(s.power)&&s.power>=0&&s.power<=100&&(!s.spin||(Number.isFinite(s.spin.x)&&Number.isFinite(s.spin.y)))}
 function validSnapshot(s){return s&&Array.isArray(s.balls)&&s.balls.length<=16&&s.balls.every(b=>Number.isFinite(b.x)&&Number.isFinite(b.y)&&Number.isFinite(b.vx)&&Number.isFinite(b.vy))}
