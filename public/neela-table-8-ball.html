@@ -295,9 +295,9 @@ async function connectOnline(mode,providedCode,autoMatch=false,stake=0){
   socket.addEventListener('message',event=>{
    let packet;try{packet=JSON.parse(event.data)}catch{return}
    const data=packet.data||{};
-   if(packet.type==='room-error'){$('match-state').textContent=data.message||'Room unavailable. Doosra code try karein.';onlineActive=false;onlineConnecting=false;onlineRoom=null;$('quick-match').disabled=false;try{socket.close()}catch(e){}return;}
+   if(packet.type==='room-error'){$('match-state').textContent=data.message||'Room unavailable. Doosra code try karein.';onlineActive=false;onlineConnecting=false;onlineRoom=null;setQuickMatchDisabled(false);try{socket.close()}catch(e){}return;}
    if(packet.type==='welcome'){
-    if(Number(data.stake||0)>Number(window.royal8PlayerCoins||0)){ $('match-state').textContent='Is room ka bet aapke wallet se zyada hai. Room join nahi ho saka.';onlineActive=false;onlineConnecting=false;onlineRoom=null;$('quick-match').disabled=false;try{socket.close(1000,'Insufficient coins')}catch(e){}return; }
+    if(Number(data.stake||0)>Number(window.royal8PlayerCoins||0)){ $('match-state').textContent='Is room ka bet aapke wallet se zyada hai. Room join nahi ho saka.';onlineActive=false;onlineConnecting=false;onlineRoom=null;setQuickMatchDisabled(false);try{socket.close(1000,'Insufficient coins')}catch(e){}return; }
     onlineRoom.sessionId=data.playerId;
     $('match-state').textContent='Room '+(data.roomCode||code)+' ready — opponent ka intezar…';
     
@@ -327,7 +327,7 @@ async function connectOnline(mode,providedCode,autoMatch=false,stake=0){
   onlineActive=true;cpu=false;
 
   socket.addEventListener('close',()=>{if(onlineActive){onlineActive=false;onlineStarted=false;onlinePlayerIndex=-1;}});
- }catch(err){$('match-state').textContent='Match connect nahi hua. Code check karke dobara try karein.';$('quick-match').disabled=false;if(onlineRoom?.socket?.readyState<2)onlineRoom.socket.close();onlineRoom=null;onlineActive=false}
+ }catch(err){$('match-state').textContent='Match connect nahi hua. Code check karke dobara try karein.';setQuickMatchDisabled(false);if(onlineRoom?.socket?.readyState<2)onlineRoom.socket.close();onlineRoom=null;onlineActive=false}
  finally{onlineConnecting=false}
 }
 async function returnToLobby(status='Match finished. Lobby mein wapas aa rahe hain…'){
@@ -336,25 +336,26 @@ async function returnToLobby(status='Match finished. Lobby mein wapas aa rahe ha
  const room=onlineRoom;onlineRoom=null;onlineActive=false;onlineStarted=false;onlinePlayerIndex=-1;remoteAim=null;document.body.classList.remove('online-playing');onlineApplyingShot=false;drag=null;pull=0;bar();
  if(matchSocket){try{matchSocket.close(1000,'Return to lobby')}catch(e){}matchSocket=null}
  if(room?.socket&&room.socket.readyState<2){try{room.socket.close(1000,'Return to lobby')}catch(e){}}
- cpu=false;reset();window.parent.postMessage({type:'royal8:lobby'},'*');$('match-entry').hidden=false;$('match-state').textContent=status;$('quick-match').disabled=false;
+ cpu=false;reset();window.parent.postMessage({type:'royal8:lobby'},'*');$('match-entry').hidden=false;$('match-state').textContent=status;setQuickMatchDisabled(false);
 
  
 }
 function makeOnlineCode(){return Math.random().toString(36).slice(2,7).toUpperCase()}
+function setQuickMatchDisabled(disabled){document.querySelectorAll('.bet-card').forEach(card=>{card.disabled=disabled;});}
 async function quickMatch(stake=0){
  requestLandscape();
  if(matchSocket||onlineConnecting||onlineActive)return;
  if(stake>Number(window.royal8PlayerCoins||0)){ $('match-state').textContent='Aapke wallet mein itne coins nahi hain. Chhota bet select karein.';return; }
- const nm='Player';$('match-state').textContent='🔎 Available player dhoond rahe hain…';$('quick-match').disabled=true;
+ const nm='Player';$('match-state').textContent='🔎 Available player dhoond rahe hain…';setQuickMatchDisabled(true);
  try{
   const s=new WebSocket('wss://royal-8-pool.umiicreations8.workers.dev/matchmake?stake='+encodeURIComponent(stake)+'&name='+encodeURIComponent(nm));matchSocket=s;
   s.addEventListener('message',e=>{let p;try{p=JSON.parse(e.data)}catch{return}
    if(p.type==='queued')$('match-state').textContent='⏳ '+p.data.message+' Aap queue mein hain…';
    if(p.type==='match-found'){const d=p.data;$('match-state').textContent='Opponent mil gaya! Connecting…';matchSocket=null;s.close();connectOnline(d.mode,d.roomCode,true,stake)}
   });
-  s.addEventListener('error',()=>{$('match-state').textContent='Matchmaking connection failed. Dobara try karein.';$('quick-match').disabled=false;matchSocket=null});
+  s.addEventListener('error',()=>{$('match-state').textContent='Matchmaking connection failed. Dobara try karein.';setQuickMatchDisabled(false);matchSocket=null});
   s.addEventListener('close',()=>{if(matchSocket===s)matchSocket=null});
- }catch(e){$('match-state').textContent='Connection failed';$('quick-match').disabled=false;matchSocket=null}
+ }catch(e){$('match-state').textContent='Connection failed';setQuickMatchDisabled(false);matchSocket=null}
 }
 document.querySelectorAll('.bet-card').forEach(card=>card.addEventListener('click',()=>quickMatch(Number(card.dataset.bet)||0)));
 $('match-exit').onclick=()=>returnToLobby('Match exit kar diya. Lobby mein wapas aa gaye.');
