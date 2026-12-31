@@ -1,20 +1,19 @@
 export class PoolRoom {
-  constructor(ctx) { this.ctx=ctx; this.sessions=new Map(); this.players=[]; this.started=false; this.turn=0; this.roomCode=""; this.autoRoom=false; }
+  constructor(ctx) { this.ctx=ctx; this.sessions=new Map(); this.players=[]; this.started=false; this.turn=0; this.roomCode=""; this.autoRoom=false; this.stake=0; }
   async fetch(request) {
     const url=new URL(request.url);
     if(url.pathname!=="/connect"||request.headers.get("Upgrade")!=="websocket") return new Response("Royal 8 Pool room is ready");
-    const mode=url.searchParams.get("mode"); const auto=url.searchParams.get("auto")==="1"; this.roomCode=url.searchParams.get("room")||this.roomCode;
+    const mode=url.searchParams.get("mode"); const auto=url.searchParams.get("auto")==="1"; const requestedStake=Math.max(0,Math.min(1000000,Number(url.searchParams.get("stake"))||0)); this.roomCode=url.searchParams.get("room")||this.roomCode;
     const name=safeName(url.searchParams.get("name"),"Player");
-    if(!this.players.length)this.autoRoom=auto;
-    if(mode==="create"&&this.players.length&&!this.autoRoom) return new Response("Room already exists",{status:409});
-    if(mode==="join"&&!this.players.length&&!auto) return new Response("Room not found. Check room code.",{status:404});
-    if(this.players.length>=2) return new Response("Room is full",{status:409});
+    if(!this.players.length){this.autoRoom=auto;this.stake=requestedStake;}
+    const conflict=(mode==="create"&&this.players.length&&!this.autoRoom)||(mode==="join"&&!this.players.length&&!auto)||(this.players.length>0&&requestedStake!==this.stake)||(this.players.length>=2);
     const pair=new WebSocketPair(); const client=pair[0],server=pair[1]; server.accept();
+    if(conflict){server.send(JSON.stringify({type:"room-error",data:{message:mode==="create"?"This room code is already in use. Choose another code.":mode==="join"&&!this.players.length?"Room not found. Check the code.":requestedStake!==this.stake?"This table has a different entry amount.":"Room is full."}}));server.close(4409,"Room unavailable");return new Response(null,{status:101,webSocket:client});}
     const player={id:crypto.randomUUID(),name,socket:server}; this.players.push(player); this.sessions.set(server,player);
     server.addEventListener("message",e=>this.message(server,e.data));
     server.addEventListener("close",()=>this.remove(server)); server.addEventListener("error",()=>this.remove(server));
     if(this.players.length===2)this.started=true;
-    this.send(server,"welcome",{playerId:player.id,roomCode:this.roomCode}); this.broadcast("lobby",this.lobby());
+    this.send(server,"welcome",{playerId:player.id,roomCode:this.roomCode,stake:this.stake}); this.broadcast("lobby",this.lobby());
     return new Response(null,{status:101,webSocket:client});
   }
   message(socket,raw) {
@@ -42,10 +41,12 @@ export class Matchmaker {
   async fetch(request){
     if(request.headers.get("Upgrade")!=="websocket")return Response.json({status:"matchmaking-ready"});
     const url=new URL(request.url),pair=new WebSocketPair(),client=pair[0],server=pair[1];server.accept();
-    const player={socket:server,name:safeName(url.searchParams.get("name"),"Player")};
+    const stake=Math.max(0,Math.min(1000000,Number(url.searchParams.get("stake"))||0));
+    const player={socket:server,name:safeName(url.searchParams.get("name"),"Player"),stake};
     this.queue=this.queue.filter(p=>p.socket.readyState===WebSocket.OPEN);
-    if(this.queue.length){const other=this.queue.shift(),code=roomCode();this.send(other.socket,"match-found",{roomCode:code,mode:"create",opponent:player.name});this.send(server,"match-found",{roomCode:code,mode:"join",opponent:other.name})}
-    else{this.queue.push(player);this.send(server,"queued",{message:"Opponent searching…"})}
+    const matchIndex=this.queue.findIndex(p=>p.stake===stake);
+    if(matchIndex>=0){const other=this.queue.splice(matchIndex,1)[0],code=roomCode();this.send(other.socket,"match-found",{roomCode:code,mode:"create",opponent:player.name,stake});this.send(server,"match-found",{roomCode:code,mode:"join",opponent:other.name,stake})}
+    else{this.queue.push(player);this.send(server,"queued",{message:"Same bet wala opponent dhoond rahe hain…"})}
     server.addEventListener("close",()=>{this.queue=this.queue.filter(p=>p.socket!==server)});
     server.addEventListener("error",()=>{this.queue=this.queue.filter(p=>p.socket!==server)});
     return new Response(null,{status:101,webSocket:client});
