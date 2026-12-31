@@ -1,14 +1,37 @@
 import { useEffect, useRef, useState } from "react";
 import { onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, type User } from "firebase/auth";
 import { collection, doc, getDocs, onSnapshot, query, runTransaction, serverTimestamp, where } from "firebase/firestore";
-import { getDownloadURL, getStorage, ref as storageRef, uploadBytes } from "firebase/storage";
 import { auth, db } from "./lib/firebase";
 
 type Player = { playerId: string; displayName: string; coins: number; createdAt: number; blocked?: boolean };
 type WalletRequest = { id: string; uid: string; playerId: string; displayName: string; type: "topup" | "withdraw"; amount: number; status: "pending" | "approved" | "rejected"; proofUrl?: string; jazzCashNumber?: string };
 const ADMIN_EMAIL = "umiicreations8@gmail.com";
-const storage = getStorage();
 const makePlayerId = (uid: string) => "R8P-" + uid.replace(/[^a-z0-9]/gi, "").slice(-8).toUpperCase();
+
+async function compressPaymentProof(file: File): Promise<string> {
+  const image = await createImageBitmap(file);
+  const scale = Math.min(1, 1000 / Math.max(image.width, image.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(image.width * scale));
+  canvas.height = Math.max(1, Math.round(image.height * scale));
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Screenshot process nahi ho saka. Doosri image select karein.");
+  ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+  image.close();
+  for (const quality of [0.72, 0.58, 0.45, 0.34]) {
+    const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/jpeg", quality));
+    if (!blob) continue;
+    if (blob.size <= 700 * 1024) {
+      return await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(new Error("Screenshot read nahi ho saka."));
+        reader.readAsDataURL(blob);
+      });
+    }
+  }
+  throw new Error("Screenshot compress nahi ho saka. Chhoti image select karein.");
+}
 
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
@@ -111,9 +134,8 @@ export default function App() {
       const requestRef=doc(collection(db,"walletRequests"));
       let proofUrl="";
       if(type==="topup"&&proof){
-        const fr=storageRef(storage,"paymentProofs/"+user.uid+"/"+requestRef.id);
-        await uploadBytes(fr,proof,{contentType:proof.type||"image/jpeg"});
-        proofUrl=await getDownloadURL(fr);
+        setWalletMsg("Payment screenshot compress ho raha hai…");
+        proofUrl=await compressPaymentProof(proof);
       }
       setWalletMsg("Request database mein save ho rahi hai…");
       await runTransaction(db,async tx=>{
