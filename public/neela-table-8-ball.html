@@ -302,6 +302,7 @@ async function connectOnline(mode,providedCode,autoMatch=false,stake=0){
   socket.addEventListener('message',event=>{
    let packet;try{packet=JSON.parse(event.data)}catch{return}
    const data=packet.data||{};
+   if(packet.type==='room-error'){$('match-state').textContent=data.message||'Room unavailable. Doosra code try karein.';$('online-status').textContent=data.message||'Room unavailable';onlineActive=false;onlineConnecting=false;onlineRoom=null;$('quick-match').disabled=false;try{socket.close()}catch(e){}return;}
    if(packet.type==='welcome'){
     onlineRoom.sessionId=data.playerId;$('room-code').value=data.roomCode||code;
     $('online-status').textContent='Room '+(data.roomCode||code)+' · Opponent ka intezar…';$('match-state').textContent='Room '+(data.roomCode||code)+' ready — opponent ka intezar…';
