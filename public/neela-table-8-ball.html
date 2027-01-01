@@ -431,7 +431,7 @@ body.online-playing #lobby-player-badge{display:none}
         <button class="bet-card" data-bet="1000"><span class="bet-icon">👑</span><small>ROYAL TABLE</small><strong>1,000</strong><em>COINS</em><span class="bet-cta">PLAY NOW ↗</span></button>
       </div>
     </section>
-    <button class="practice-link" id="play-computer"><span class="practice-icon">🎯</span><span class="practice-copy"><b>Practice</b><small>Play a free match vs computer</small></span><strong>PLAY FREE ↗</strong></button>
+    <button class="practice-link" id="play-computer" type="button" onclick="startPracticeMatch(event)"><span class="practice-icon">🎯</span><span class="practice-copy"><b>Practice</b><small>Play a free match vs computer</small></span><strong>PLAY FREE ↗</strong></button>
     <div id="match-state" aria-live="polite">Choose an entry table or create a private room.</div>
     <footer class="lobby-footer"><span>♛ ROYAL CLUB</span><span>FAIR PLAY · BIG SHOTS</span><span>EST. 2027</span></footer>
   </main>
@@ -707,7 +707,7 @@ function startPracticeMatch(event){
   console.error('Practice start failed',error);
  }
 }
-$('play-computer').addEventListener('click',startPracticeMatch);
+window.startPracticeMatch=startPracticeMatch;
 
 let lastFrame=0,physicsDebt=0;function loop(now){if(document.hidden){lastFrame=now;physicsDebt=0;requestAnimationFrame(loop);return}if(!lastFrame)lastFrame=now;physicsDebt+=Math.min(100,now-lastFrame);lastFrame=now;while(physicsDebt>=1000/60){if(moving)step();physicsDebt-=1000/60}draw();requestAnimationFrame(loop)}document.addEventListener('visibilitychange',()=>{lastFrame=0;physicsDebt=0});requestAnimationFrame(loop);
 </script></body></html>
