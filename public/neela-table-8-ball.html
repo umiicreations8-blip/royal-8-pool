@@ -578,22 +578,67 @@ const Y=sy*900/(900*Math.cos(t)+sy*Math.sin(t)),X=sx*(900-Y*Math.sin(t))/900,a=X
 function sendAim(){if(!onlineActive||!onlineStarted||onlinePlayerIndex!==turn||!onlineRoom)return;const now=performance.now();if(now-lastAimSent<45)return;lastAimSent=now;onlineRoom.send('aim',{angle:ang,power:pull})}
 function move(e){if(!drag)return;const p=pos(e),c=B[0];if(drag=='ball'){const n={x:Math.max(L+R,Math.min(L+W-R,p.x)),y:Math.max(T+R,Math.min(T+H-R,p.y))};
 if(!B.some(b=>b.n&&!b.in&&Math.hypot(b.x-n.x,b.y-n.y)<2*R))Object.assign(c,n)}else ang=Math.atan2(p.y-c.y,p.x-c.x);sendAim()}
-$('c').style.touchAction='none';$('pb').style.touchAction='none';$('wh').style.touchAction='none';
-$('c').onpointerdown=e=>{e.preventDefault();if(busy())return;const p=pos(e);drag=hand&&Math.hypot(p.x-B[0].x,p.y-B[0].y)<28?'ball':'aim';$('c').setPointerCapture(e.pointerId);move(e)};
-$('c').onpointermove=e=>{if(!drag)return;e.preventDefault();move(e)};$('c').onpointerup=$('c').onpointercancel=()=>{drag=null};
-let py=null,wy=null,powerStart=0,wheelStart=0;
-const pb=$('pb'),wh=$('wh');
-$('c').style.touchAction='none';pb.style.touchAction='none';wh.style.touchAction='none';
-$('c').onpointerdown=e=>{e.preventDefault();if(busy())return;const p=pos(e);drag=hand&&Math.hypot(p.x-B[0].x,p.y-B[0].y)<28?'ball':'aim';$('c').setPointerCapture(e.pointerId);move(e)};
-$('c').onpointermove=e=>{if(!drag)return;e.preventDefault();move(e)};$('c').onpointerup=$('c').onpointercancel=()=>{drag=null};
-function powerValue(e){const n=wide?e.clientY:e.clientX,delta=(n-powerStart)*(wide?1:-1),extent=wide?pb.getBoundingClientRect().height:pb.getBoundingClientRect().width;return Math.max(0,Math.min(100,delta/Math.max(60,extent*.8)*100))}
-pb.addEventListener('pointerdown',e=>{e.preventDefault();if(busy())return;py=e.pointerId;powerStart=wide?e.clientY:e.clientX;pull=0;try{pb.setPointerCapture(e.pointerId)}catch(_){}bar()},{passive:false});
-window.addEventListener('pointermove',e=>{if(py!==e.pointerId)return;e.preventDefault();pull=powerValue(e);bar();sendAim()},{passive:false});
-window.addEventListener('pointerup',e=>{if(py!==e.pointerId)return;e.preventDefault();const p=powerValue(e);py=null;pull=0;bar();if(p>3&&!busy())shoot(p)},{passive:false});
-window.addEventListener('pointercancel',e=>{if(py!==e.pointerId)return;py=null;pull=0;bar()});
-wh.addEventListener('pointerdown',e=>{e.preventDefault();wy=e.pointerId;wheelStart=wide?e.clientY:e.clientX;try{wh.setPointerCapture(e.pointerId)}catch(_){}},{passive:false});
-wh.addEventListener('pointermove',e=>{if(wy!==e.pointerId||busy())return;e.preventDefault();const n=wide?e.clientY:e.clientX,d=n-wheelStart;wheelStart=n;ang+=d*.006;gear+=d;wh.style[wide?'backgroundPositionY':'backgroundPositionX']=gear+'px';draw();sendAim()},{passive:false});
-wh.addEventListener('pointerup',e=>{if(wy===e.pointerId)wy=null});wh.addEventListener('pointercancel',e=>{if(wy===e.pointerId)wy=null});
+
+// Unified pointer handling: one active touch at a time, tracked on window so
+// Android pointer-capture changes cannot strand the power, wheel or cue input.
+const pb=$('pb'),wh=$('wh'),canvas=$('c');
+let controlMode=null,controlPointer=null,powerStart=0,wheelStart=0;
+canvas.style.touchAction='none';pb.style.touchAction='none';wh.style.touchAction='none';
+function powerValue(e){
+ const n=wide?e.clientY:e.clientX;
+ const delta=(n-powerStart)*(wide?1:-1);
+ const rect=pb.getBoundingClientRect();
+ const extent=wide?rect.height:rect.width;
+ return Math.max(0,Math.min(100,delta/Math.max(50,extent*.8)*100));
+}
+function clearControl(){
+ controlMode=null;controlPointer=null;drag=null;py=null;wy=null;
+}
+function controlDown(mode,e){
+ e.preventDefault();
+ if(controlMode!==null)return;
+ if(mode!=='wheel'&&busy())return;
+ controlMode=mode;controlPointer=e.pointerId;
+ try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}
+ if(mode==='cue'){
+  const p=pos(e);drag=hand&&Math.hypot(p.x-B[0].x,p.y-B[0].y)<28?'ball':'aim';move(e);
+ }else if(mode==='power'){
+  powerStart=wide?e.clientY:e.clientX;pull=0;bar();
+ }else{
+  wheelStart=wide?e.clientY:e.clientX;
+ }
+}
+canvas.onpointerdown=e=>controlDown('cue',e);
+pb.onpointerdown=e=>controlDown('power',e);
+wh.onpointerdown=e=>controlDown('wheel',e);
+window.addEventListener('pointermove',e=>{
+ if(controlPointer!==e.pointerId||!controlMode)return;
+ e.preventDefault();
+ if(controlMode==='cue'){move(e);draw();}
+ else if(controlMode==='power'){pull=powerValue(e);bar();sendAim();}
+ else{
+  const n=wide?e.clientY:e.clientX,d=n-wheelStart;wheelStart=n;
+  ang+=d*.009;gear+=d;
+  wh.style[wide?'backgroundPositionY':'backgroundPositionX']=gear+'px';
+  draw();sendAim();
+ }
+},{passive:false});
+function finishControl(e,cancelled=false){
+ if(controlPointer!==e.pointerId||!controlMode)return;
+ const mode=controlMode;
+ if(mode==='power'){
+  const p=cancelled?0:powerValue(e);
+  pull=0;bar();
+  clearControl();
+  if(p>3&&!busy())shoot(p);
+  return;
+ }
+ clearControl();
+ if(mode==='cue')draw();
+}
+window.addEventListener('pointerup',e=>finishControl(e,false),{passive:false});
+window.addEventListener('pointercancel',e=>finishControl(e,true),{passive:false});
+window.addEventListener('blur',()=>{if(controlMode==='power'){pull=0;bar()}clearControl()});
 const sp=$('sp').getContext('2d');function drawSpin(){sp.setTransform(5,0,0,5,0,0);sp.clearRect(0,0,88,88);sp.fillStyle='#f4f1e6';sp.beginPath();sp.arc(44,44,42,0,7);sp.fill();sp.fillStyle='#d63a2f';sp.beginPath();sp.arc(44+spin[0]*30,44+spin[1]*30,9,0,7);sp.fill()}
 const sb=$('sb'),big=()=>{const g=sb.getContext('2d');g.clearRect(0,0,440,440);g.drawImage($('sp'),0,0)};let sd=false;const pick=e=>{const r=sb.getBoundingClientRect();let a=(e.clientX-r.left)/120-1,b=(e.clientY-r.top)/120-1;const d=Math.max(1,Math.hypot(a,b));spin=[a/d,b/d];drawSpin();big()};
 $('sp').onclick=()=>{$('pop').hidden=false;big()};sb.onpointerdown=e=>{sd=true;sb.setPointerCapture(e.pointerId);pick(e)};sb.onpointermove=e=>{if(sd)pick(e)};sb.onpointerup=()=>{if(!sd)return;sd=false;setTimeout(()=>$('pop').hidden=true,320)};sb.onpointercancel=()=>{sd=false};$('pop').onclick=e=>{if(e.target===$('pop'))$('pop').hidden=true};drawSpin();
