@@ -643,7 +643,8 @@ async function connectOnline(mode,providedCode,autoMatch=false,stake=0){
  }catch(err){$('match-state').textContent='Match connect nahi hua. Code check karke dobara try karein.';setQuickMatchDisabled(false);if(onlineRoom?.socket?.readyState<2)onlineRoom.socket.close();onlineRoom=null;onlineActive=false}
  finally{onlineConnecting=false}
 }
-async function returnToLobby(status='Match finished. Lobby mein wapas aa rahe hain…'){\n document.body.classList.remove('practice-playing');$('match-exit').style.display='none';
+async function returnToLobby(status='Match finished. Lobby mein wapas aa rahe hain…'){
+ document.body.classList.remove('practice-playing');$('match-exit').style.display='none';
  landscapeRequested=false;
  clearTimeout(timer);
  const room=onlineRoom;onlineRoom=null;onlineActive=false;onlineStarted=false;onlinePlayerIndex=-1;remoteAim=null;document.body.classList.remove('online-playing');onlineApplyingShot=false;drag=null;pull=0;bar();
