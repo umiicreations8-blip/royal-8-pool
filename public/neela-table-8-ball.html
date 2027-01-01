@@ -392,16 +392,9 @@ window.addEventListener('message',event=>{
 let landscapeRequested=false;
 let onlineRoom=null,onlinePlayerIndex=-1,onlineActive=false,onlineStarted=false,onlineApplyingShot=false,onlineConnecting=false,matchSocket=null,remoteAim=null,lastAimSent=0;
 function requestLandscape(){
- if(landscapeRequested)return;
- landscapeRequested=true;
- const lock=()=>{try{const p=screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape');if(p&&p.catch)p.catch(()=>{});}catch(e){}};
- if(document.fullscreenElement){lock();return;}
- const enter=document.documentElement.requestFullscreen;
- if(enter){try{const p=enter.call(document.documentElement);if(p&&p.then)p.then(lock).catch(lock);else lock();}catch(e){lock();}}
- else lock();
+ // Portrait-first layout: never request fullscreen or lock the device orientation.
+ landscapeRequested=false;
 }
-// Do not force fullscreen on the first mobile touch: it can cancel the button's click event.
-// The game remains usable in portrait or landscape; players can rotate their device.
 
 const R=11,L=30,T=30,W=340,H=690,K=[[L,T],[L+W,T],[L,T+H/2],[L+W,T+H/2],[L,T+H],[L+W,T+H]];
 const COL=['#f6f1de','#ffc20e','#0b47a8','#d5211b','#4a2185','#f2691a','#08763f','#7d1326','#141414'];
@@ -614,3 +607,57 @@ $('play-computer').onclick=()=>{requestLandscape();$('match-entry').hidden=true;
 let lastFrame=0,physicsDebt=0;function loop(now){if(document.hidden){lastFrame=now;physicsDebt=0;requestAnimationFrame(loop);return}if(!lastFrame)lastFrame=now;physicsDebt+=Math.min(100,now-lastFrame);lastFrame=now;while(physicsDebt>=1000/60){if(moving)step();physicsDebt-=1000/60}draw();requestAnimationFrame(loop)}document.addEventListener('visibilitychange',()=>{lastFrame=0;physicsDebt=0});requestAnimationFrame(loop);
 </script></body></html>
 
+
+
+/* Portrait-first fit: keep lobby upright and stack content for phone screens. */
+@media (orientation:portrait){
+  #match-entry.royal-lobby{
+    position:fixed!important;inset:0!important;left:0!important;top:0!important;right:0!important;bottom:0!important;
+    width:100vw!important;height:100dvh!important;min-height:100dvh!important;
+    transform:none!important;transform-origin:center!important;
+    overflow-x:hidden!important;overflow-y:auto!important;
+    padding:env(safe-area-inset-top,0px) 14px calc(92px + env(safe-area-inset-bottom,0px))!important;
+    box-sizing:border-box!important;
+  }
+  .royal-lobby .lobby-top{
+    width:100%!important;height:auto!important;min-height:58px!important;
+    padding:8px 2px!important;gap:8px!important;
+  }
+  .royal-lobby .lobby-brand b{font-size:12px!important;letter-spacing:1.3px!important}
+  .royal-lobby .lobby-brand small{font-size:7px!important;letter-spacing:1px!important}
+  .royal-lobby .lobby-brand-ball{font-size:25px!important}
+  .royal-lobby #lobby-player-badge{max-width:58%!important;padding:6px 8px!important}
+  .royal-lobby .lobby-wrap{
+    display:flex!important;flex-direction:column!important;align-items:stretch!important;
+    width:100%!important;max-width:560px!important;height:auto!important;min-height:0!important;
+    margin:8px auto 0!important;gap:14px!important;
+  }
+  .royal-lobby .lobby-heading{order:0!important;margin:8px 2px 4px!important;text-align:left!important}
+  .royal-lobby .lobby-heading h1{font-size:clamp(29px,8vw,39px)!important;line-height:1.04!important;margin:7px 0!important}
+  .royal-lobby .lobby-heading p{font-size:11px!important}
+  .royal-lobby .bet-section-title{order:1!important;margin:0 2px 2px!important}
+  .royal-lobby .bet-rail{
+    order:2!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:9px!important;overflow:visible!important;padding:0 0 2px!important;
+  }
+  .royal-lobby .bet-card{min-width:0!important;min-height:132px!important;padding:12px!important;border-radius:15px!important}
+  .royal-lobby .bet-card:last-child{grid-column:1/-1;min-height:105px!important}
+  .royal-lobby .bet-card strong{font-size:clamp(22px,6vw,28px)!important}
+  .royal-lobby .bet-card small,.royal-lobby .bet-card em{font-size:8px!important}
+  .royal-lobby .bet-cta{font-size:9px!important;padding-top:8px!important}
+  .royal-lobby .private-section{
+    order:3!important;display:block!important;width:auto!important;min-width:0!important;
+    margin:0!important;padding:14px!important;align-self:stretch!important;border-radius:17px!important;
+  }
+  .royal-lobby .private-actions{display:grid!important;grid-template-columns:1fr!important;gap:10px!important}
+  .royal-lobby .private-code-row{display:flex!important;flex-direction:row!important;gap:7px!important}
+  .royal-lobby .private-code-row input{height:40px!important;min-width:0!important;font-size:12px!important}
+  .royal-lobby .private-code-row button{height:40px!important;font-size:10px!important}
+  .royal-lobby .practice-link{order:4!important;display:flex!important;align-self:stretch!important;margin:0!important}
+  .royal-lobby #match-state{order:5!important;grid-column:auto!important;margin:2px 0!important;min-height:20px!important;font-size:11px!important}
+  .royal-lobby .lobby-footer{display:flex!important;order:6!important;margin:8px 2px 0!important;font-size:7px!important}
+}
+@media (max-width:380px) and (orientation:portrait){
+  .royal-lobby .bet-card{min-height:118px!important;padding:10px!important}
+  .royal-lobby .bet-card:last-child{min-height:92px!important}
+}
