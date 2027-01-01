@@ -434,13 +434,13 @@ body.online-playing #lobby-player-badge{display:none}
         <button class="bet-card" data-bet="1000"><span class="bet-icon">👑</span><small>ROYAL TABLE</small><strong>1,000</strong><em>COINS</em><span class="bet-cta">PLAY NOW ↗</span></button>
       </div>
     </section>
-    <button class="practice-link" id="play-computer" type="button" onclick="startPracticeMatch(event)"><span class="practice-icon">🎯</span><span class="practice-copy"><b>Practice</b><small>Play a free match vs computer</small></span><strong>PLAY FREE ↗</strong></button>
+    <button class="practice-link" id="play-computer" type="button" onclick="startPracticeMatch(event)"><span class="practice-icon">🎯</span><span class="practice-copy"><b>Practice</b><small>Play a free Royal challenge</small></span><strong>PLAY FREE ↗</strong></button>
     <div id="match-state" aria-live="polite">Choose an entry table or create a private room.</div>
     <footer class="lobby-footer"><span>♛ ROYAL CLUB</span><span>FAIR PLAY · BIG SHOTS</span><span>EST. 2027</span></footer>
   </main>
 </section><button id="match-exit" type="button">✕ Exit Match</button><div class="row"><div class="p" id="p0"></div><div class="p" id="p1"></div></div>
 <div id="msg" aria-live="polite"></div>
-<aside id="players-side"><div class="player-card" id="side-p0"><div class="player-avatar">👤</div><div class="player-name" id="side-name0">Aap</div><div class="player-bet">Bet: <span id="bet0">0</span></div></div><div class="player-card" id="side-p1"><div class="player-avatar">🤖</div><div class="player-name" id="side-name1">Computer</div><div class="player-bet">Bet: <span id="bet1">0</span></div></div></aside><div id="pipe" aria-label="Pocket ki hui balls"></div><div id="stage"><div id="wh" aria-label="Aim gear wheel"></div><div id="wrap"><canvas id="c" width="800" height="1500"></canvas></div><div id="pb" aria-label="Power bar: neeche kheench kar chhorein"><div id="fill"></div><div id="stick"></div></div></div>
+<aside id="players-side"><div class="player-card" id="side-p0"><div class="player-avatar">👤</div><div class="player-name" id="side-name0">Aap</div><div class="player-bet">Bet: <span id="bet0">0</span></div></div><div class="player-card" id="side-p1"><div class="player-avatar">🎱</div><div class="player-name" id="side-name1">R8-??????</div><div class="player-bet">Bet: <span id="bet1">0</span></div></div></aside><div id="pipe" aria-label="Pocket ki hui balls"></div><div id="stage"><div id="wh" aria-label="Aim gear wheel"></div><div id="wrap"><canvas id="c" width="800" height="1500"></canvas></div><div id="pb" aria-label="Power bar: neeche kheench kar chhorein"><div id="fill"></div><div id="stick"></div></div></div>
 <div class="row" id="spin-row"><span>Gear: aim · Bar: kheench kar chhorein</span><canvas id="sp" width="440" height="440" aria-label="Spin chunein" style="width:44px;height:44px"></canvas><div id="pop" hidden><canvas id="sb" width="440" height="440" style="width:240px;height:240px"></canvas></div></div>
 
 <script>
@@ -463,7 +463,7 @@ window.addEventListener('message',event=>{
  window.royal8PlayerCoins=Number(data.player.coins||0);
  $('lobby-player-id').textContent=data.player.id||'';
  $('lobby-player-coins').textContent='🪙 '+window.royal8PlayerCoins.toLocaleString();
- $('side-name0').textContent=data.player.id||'Player';$('side-name1').textContent=cpu?'CPU':'Opponent';document.querySelectorAll('.player-avatar').forEach(el=>el.textContent='🎱');
+ $('side-name0').textContent=data.player.id||'Player';$('side-name1').textContent=cpu?botGuestId:'Opponent';document.querySelectorAll('.player-avatar').forEach(el=>el.textContent='🎱');
 });
 let landscapeRequested=false;
 let onlineRoom=null,onlinePlayerIndex=-1,onlineActive=false,onlineStarted=false,onlineApplyingShot=false,onlineConnecting=false,matchSocket=null,remoteAim=null,lastAimSent=0;
@@ -529,17 +529,29 @@ if(cpu&&turn)timer=setTimeout(ai,900)}
 function clear(a,b,skip){const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy;return B.every(o=>{if(o.in||!o.n||o==skip)return true;const t=Math.max(0,Math.min(1,((o.x-a.x)*dx+(o.y-a.y)*dy)/l));return Math.hypot(a.x+dx*t-o.x,a.y+dy*t-o.y)>2*R-1})}
 let nth=0;
 function trick(c,three){const X0=L+R,X1=L+W-R,Y0=T+R,Y1=T+H-R,near=(a,b,d)=>P.some(k=>Math.hypot(a-k[0],b-k[1])<d);
-if(three){for(let i=0;i<1440;i++){const a=i*Math.PI/720;let px=c.x,py=c.y,dx=Math.cos(a)*2,dy=Math.sin(a)*2,n=0;for(let s=0;s<1500;s++){px+=dx;py+=dy;const h=B.find(b=>b.n&&!b.in&&Math.hypot(b.x-px,b.y-py)<2*R);if(h){if(n==3&&legal(h.n))return{a,p:75,m:'Computer: 3 cushion shot'};break}
+if(three){for(let i=0;i<1440;i++){const a=i*Math.PI/720;let px=c.x,py=c.y,dx=Math.cos(a)*2,dy=Math.sin(a)*2,n=0;for(let s=0;s<1500;s++){px+=dx;py+=dy;const h=B.find(b=>b.n&&!b.in&&Math.hypot(b.x-px,b.y-py)<2*R);if(h){if(n==3&&legal(h.n))return{a,p:75,m:'Three-cushion bank shot'};break}
 if(px<X0&&dx<0||px>X1&&dx>0){if(near(px,py,32))break;dx=-dx;n++}if(py<Y0&&dy<0||py>Y1&&dy>0){if(near(px,py,32))break;dy=-dy;n++}if(n>3)break}}return null}
 let best;for(const b of B){if(b.in||!b.n||!legal(b.n))continue;for(const k of P)for(const [ax,v] of [[0,X0],[0,X1],[1,Y0],[1,Y1]]){const m=ax?[k[0],2*v-k[1]]:[2*v-k[0],k[1]],t=(v-(ax?b.y:b.x))/(m[ax]-(ax?b.y:b.x));if(!(t>0&&t<1))continue;
 const q={x:b.x+(m[0]-b.x)*t,y:b.y+(m[1]-b.y)*t};if(near(q.x,q.y,32))continue;const d=Math.hypot(m[0]-b.x,m[1]-b.y),g={x:b.x-(m[0]-b.x)/d*2*R,y:b.y-(m[1]-b.y)/d*2*R},e=Math.hypot(g.x-c.x,g.y-c.y),cut=((g.x-c.x)*(m[0]-b.x)+(g.y-c.y)*(m[1]-b.y))/(e*d);
-if(cut>.35&&clear(c,g,b)&&clear(b,q,b)&&clear(q,{x:k[0],y:k[1]},b)){const s=cut-(d+e)/2000;if(!best||s>best.s)best={s,a:Math.atan2(g.y-c.y,g.x-c.x),p:70,m:'Computer: bank shot'}}}}return best}
-function ai(){const c=B[0];const t=trick(c,nth++%2)||trick(c,nth%2);if(t){ang=t.a;hand=false;msg=t.m;ui();timer=setTimeout(()=>shoot(t.p),1200);return}let best;for(const b of B){if(b.in||!b.n||!legal(b.n))continue;
-for(const k of K){const d=Math.hypot(k[0]-b.x,k[1]-b.y),g={x:b.x-(k[0]-b.x)/d*2*R,y:b.y-(k[1]-b.y)/d*2*R},e=Math.hypot(g.x-c.x,g.y-c.y);
-const cut=((g.x-c.x)*(k[0]-b.x)+(g.y-c.y)*(k[1]-b.y))/(e*d);
-if(!clear(c,g,b)||!clear(b,{x:k[0],y:k[1]},b))continue;const s=cut*5-(d+e)/850+(cut>.88?1.5:0);if(!best||s>best.s)best={s,g,p:Math.min(96,Math.max(42,34+(d+e)/10/Math.max(.5,cut)))}}}
-ang=Math.atan2(best.g.y-c.y,best.g.x-c.x)+(Math.random()-.5)*.004;hand=false;timer=setTimeout(()=>shoot(best.p*.88),520)}
-function disc(a,b,r,f){x.beginPath();x.arc(a,b,r,0,7);x.fillStyle=f;x.fill()}
+if(cut>.35&&clear(c,g,b)&&clear(b,q,b)&&clear(q,{x:k[0],y:k[1]},b)){const s=cut-(d+e)/2000;if(!best||s>best.s)best={s,a:Math.atan2(g.y-c.y,g.x-c.x),p:70,m:'Cushion bank shot'}}}}return best}
+function ai(){
+ const c=B[0],bank=trick(c,nth++%2)||trick(c,nth%2);
+ if(bank){ang=bank.a;hand=false;msg=bank.m;ui();timer=setTimeout(()=>shoot(bank.p),900);return}
+ let best=null;
+ for(const b of B){if(b.in||!b.n||!legal(b.n))continue;
+  for(const k of K){const d=Math.hypot(k[0]-b.x,k[1]-b.y);if(d<1)continue;
+   const g={x:b.x-(k[0]-b.x)/d*2*R,y:b.y-(k[1]-b.y)/d*2*R},e=Math.hypot(g.x-c.x,g.y-c.y);
+   if(e<1||!clear(c,g,b)||!clear(b,{x:k[0],y:k[1]},b))continue;
+   const ux=(k[0]-b.x)/d,uy=(k[1]-b.y)/d,vx=(g.x-c.x)/e,vy=(g.y-c.y)/e,cut=vx*ux+vy*uy;
+   if(cut<.22)continue;
+   const score=cut*7-(d+e)/1050+(cut>.93?1.1:0)+(e<170?.35:0);
+   if(!best||score>best.score)best={score,g,p:Math.min(100,Math.max(38,34+(d+e)/11/Math.max(.45,cut)))};
+  }
+ }
+ if(best){ang=Math.atan2(best.g.y-c.y,best.g.x-c.x);hand=false;msg='Royal shot';ui();timer=setTimeout(()=>shoot(best.p*.94),850);return}
+ let safety=null;for(const b of B){if(b.in||!b.n||!legal(b.n))continue;const a=Math.atan2(b.y-c.y,b.x-c.x),dist=Math.hypot(b.x-c.x,b.y-c.y);if(!safety||dist<safety.dist)safety={a,dist}}
+ if(safety){ang=safety.a;hand=false;msg='Safety shot';ui();timer=setTimeout(()=>shoot(42),850)}
+}function disc(a,b,r,f){x.beginPath();x.arc(a,b,r,0,7);x.fillStyle=f;x.fill()}
 function mk(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
 function box(g,a,b,w,h,r){g.beginPath();g.roundRect?g.roundRect(a,b,w,h,r):g.rect(a,b,w,h);g.fill()}
 function makeTable(){const c=mk(800,1500),g=c.getContext('2d');g.scale(2,2);const lin=(a,b,d,e,st)=>{const l=g.createLinearGradient(a,b,d,e);st.forEach((q,i)=>l.addColorStop(i/(st.length-1),q));return l},dot=(a,b,r,f)=>{g.fillStyle=f;g.beginPath();g.arc(a,b,r,0,7);g.fill()};
@@ -726,7 +738,7 @@ function showMatchmaking(active,message){
  $('royal-matchmaking').hidden=!active;
  if(message)$('rm-copy').textContent=message;
 }
-let botFallbackTimer=null;function startBotFallback(){if(onlineActive||onlineStarted)return;if(botFallbackTimer){clearTimeout(botFallbackTimer);botFallbackTimer=null;}if(matchSocket){try{matchSocket.close(1000,'Bot opponent selected')}catch(e){}matchSocket=null;}showMatchmaking(false);startPracticeMatch();$('match-state').textContent='Online player nahi mila — BOT opponent ke saath match shuru!';$('msg').textContent='BOT match — aap break karein.';ui();}
+let botFallbackTimer=null;function startBotFallback(){if(onlineActive||onlineStarted)return;if(botFallbackTimer){clearTimeout(botFallbackTimer);botFallbackTimer=null;}if(matchSocket){try{matchSocket.close(1000,'Bot opponent selected')}catch(e){}matchSocket=null;}showMatchmaking(false);startPracticeMatch();$('match-state').textContent='Match opponent ready — game shuru!';$('msg').textContent='Royal challenge — aap break karein.';ui();}
 $('rm-cancel').onclick=()=>{if(botFallbackTimer){clearTimeout(botFallbackTimer);botFallbackTimer=null;}if(matchSocket){try{matchSocket.close(1000,'Player cancelled search')}catch(e){}matchSocket=null;}showMatchmaking(false);setQuickMatchDisabled(false);$('match-state').textContent='Search cancelled.'};
 async function quickMatch(stake=0){
  requestLandscape();
@@ -765,7 +777,7 @@ function startPracticeMatch(event){
   size();reset();
   document.querySelectorAll('.player-avatar').forEach(el=>el.textContent='🎱');
   $('side-name0').textContent=window.royal8PlayerId||'Aap';botGuestId='R8-'+String(100000+Math.floor(Math.random()*900000));$('side-name1').textContent=botGuestId;
-  $('msg').textContent='Practice match — aap break karein.';
+  $('msg').textContent='Royal challenge — aap break karein.';
   window.parent.postMessage({type:'royal8:match-started'},'*');
   requestAnimationFrame(()=>{size();draw();requestAnimationFrame(draw);});
  }catch(error){
