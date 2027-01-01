@@ -44,3 +44,81 @@ body:has(.game-shell.play-lobby){overflow:hidden}
 .game-shell.play-lobby .player-bar{display:flex!important;position:fixed;top:8px;left:10px;right:10px;z-index:120;max-width:900px;margin:0 auto;background:#061a2acc;backdrop-filter:blur(16px)}
 .game-shell.play-lobby .hub-nav{display:none!important}
 .game-shell.play-lobby .player-bar>div:first-child{display:none}
+
+
+/* Royal 8 Pool — Smart Management Liquid Glass visual system */
+:root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;color:#26344a;background:#8297b7}
+body,.game-shell{
+  background:
+    radial-gradient(ellipse at 12% 12%,rgba(220,235,255,.82),transparent 36%),
+    radial-gradient(ellipse at 88% 18%,rgba(163,185,226,.68),transparent 38%),
+    radial-gradient(ellipse at 65% 88%,rgba(190,181,226,.55),transparent 42%),
+    linear-gradient(135deg,#91a8c8 0%,#758bac 48%,#a6a8c3 100%)!important;
+  color:#26344a!important;
+}
+.game-shell{position:relative;isolation:isolate;padding:16px 16px 110px!important;min-height:100dvh;overflow-x:hidden}
+.game-shell:before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 20% 20%,#ffffff65,transparent 35%),radial-gradient(ellipse at 80% 75%,#c4d9ff55,transparent 40%);filter:blur(32px)}
+.player-bar,.hub-panel,.wallet-grid article,.request-card{
+  color:#26344a!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.42),rgba(225,236,252,.20))!important;
+  border:1px solid rgba(255,255,255,.62)!important;
+  border-radius:22px!important;
+  box-shadow:0 18px 48px rgba(35,52,82,.15),inset 0 1px rgba(255,255,255,.78)!important;
+  backdrop-filter:blur(30px) saturate(1.6)!important;-webkit-backdrop-filter:blur(30px) saturate(1.6)!important;
+}
+.player-bar{max-width:1180px;margin:0 auto 16px!important;padding:12px 16px!important}
+.player-bar small,.player-id{color:#63748e!important}
+.coin-pill,.wallet-total{color:#6841bd!important;background:rgba(255,255,255,.36)!important;border:1px solid #ffffff8a!important;border-radius:16px!important}
+.hub-panel{max-width:1100px;margin:22px auto!important;padding:clamp(18px,3vw,30px)!important}
+.hub-panel h2,.hub-panel h3,.request-card b{color:#26344a!important}
+.hub-panel p,.hub-panel small,.wallet-grid label,.admin-panel label{color:#61718a!important}
+.hub-panel input,.wallet-grid input,.admin-panel input,.account-card input{
+  color:#26344a!important;background:rgba(255,255,255,.52)!important;border:1px solid rgba(255,255,255,.84)!important;border-radius:14px!important;box-shadow:inset 0 1px 2px #536b9010!important
+}
+.hub-panel input::placeholder,.account-card input::placeholder{color:#8997ab!important}
+.gold-button,.request-card button,.wallet-nav-button{
+  color:#fff!important;background:linear-gradient(135deg,#a78bfa,#8b5cf6 48%,#6d35d4)!important;border:1px solid rgba(255,255,255,.72)!important;border-radius:14px!important;
+  box-shadow:0 9px 24px rgba(109,53,212,.27),inset 0 1px rgba(255,255,255,.46)!important;text-shadow:0 1px 2px #35176a30!important
+}
+.logout{color:#52627a!important;background:rgba(255,255,255,.48)!important;border:1px solid #ffffffa6!important;border-radius:13px!important}
+.jazz-info{background:rgba(255,255,255,.30)!important;border:1px solid #ffffff9c!important;color:#53647d!important;border-radius:16px!important}
+.hub-note{color:#5b6c85!important}
+.floating-game-nav{
+  position:fixed!important;left:50%!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;z-index:500!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;width:max-content!important;max-width:calc(100vw - 20px)!important;
+  margin:0!important;padding:8px!important;overflow:visible!important;
+  background:linear-gradient(145deg,rgba(245,250,255,.62),rgba(206,222,244,.30))!important;
+  border:1px solid rgba(255,255,255,.76)!important;border-radius:28px!important;
+  box-shadow:0 20px 56px rgba(28,45,75,.24),inset 0 1px rgba(255,255,255,.9)!important;
+  backdrop-filter:blur(38px) saturate(1.8)!important;-webkit-backdrop-filter:blur(38px) saturate(1.8)!important
+}
+.floating-game-nav button{
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;flex:0 0 42px!important;min-width:42px!important;height:42px!important;padding:0!important;
+  color:#41516c!important;background:rgba(255,255,255,.32)!important;border:1px solid rgba(255,255,255,.55)!important;border-radius:999px!important;
+  box-shadow:inset 0 1px #ffffffa8,0 4px 12px #304c7210!important;overflow:hidden!important;
+  transition:all .15s ease!important
+}
+.floating-game-nav button .nav-icon{font-size:19px;line-height:1}
+.floating-game-nav button .nav-label{display:none;font-size:11px;font-weight:750;white-space:nowrap}
+.floating-game-nav button.selected{
+  flex-basis:auto!important;min-width:92px!important;padding:0 15px!important;color:#fff!important;
+  background:linear-gradient(135deg,#a78bfa,#8b5cf6 48%,#6d35d4)!important;border-color:#ffffffbd!important;
+  box-shadow:0 9px 23px #6d35d44d,inset 0 1px #ffffff70!important
+}
+.floating-game-nav button.selected .nav-label{display:inline}
+.game-shell.play-lobby{padding:0!important;min-height:100dvh!important}
+.game-shell.play-lobby .player-bar{display:flex!important;position:fixed!important;top:8px!important;left:10px!important;right:10px!important;z-index:350!important;max-width:900px!important;margin:0 auto!important}
+.game-shell.play-lobby .player-bar>div:first-child{display:none!important}
+.game-shell.play-lobby .floating-game-nav{display:flex!important;z-index:500!important}
+.game-shell.play-lobby .game-frame{z-index:100!important}
+.game-shell:not(.play-lobby) .game-frame{display:none!important}
+.game-frame{border:1px solid #ffffff78!important;border-radius:24px!important;background:rgba(255,255,255,.18)!important;box-shadow:0 24px 70px #273b5c30!important}
+.wallet-grid{gap:18px!important}
+.wallet-grid article{background:linear-gradient(145deg,rgba(255,255,255,.34),rgba(225,236,252,.16))!important}
+.admin-proof{background:rgba(255,255,255,.28)!important;border-color:#ffffffa0!important}
+.admin-proof strong,.admin-proof span,.admin-proof a{color:#566b89!important}
+.account-screen{background:linear-gradient(135deg,#90a7c7,#758bac,#a8a9c2)!important}
+.account-card{color:#26344a!important;background:linear-gradient(145deg,rgba(255,255,255,.54),rgba(225,236,252,.28))!important;border:1px solid #ffffffa0!important;box-shadow:0 24px 65px #263b5a25!important;backdrop-filter:blur(32px)!important}
+.account-card h1{color:#26344a!important}.account-card p{color:#63748e!important}.eyebrow{color:#7546cf!important}
+@media(max-width:620px){.game-shell:not(.play-lobby){padding:10px 10px 100px!important}.hub-panel{margin:12px auto!important}.wallet-grid{grid-template-columns:1fr!important}.floating-game-nav{bottom:calc(8px + env(safe-area-inset-bottom))!important}.player-bar{gap:7px!important}.player-bar .coin-pill{font-size:12px}.wallet-nav-button{display:none}}
+@media(prefers-reduced-motion:reduce){.floating-game-nav button{transition:none!important}}
