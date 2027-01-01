@@ -444,12 +444,9 @@ window.addEventListener('message',event=>{
  const action=event.data;
  if(action?.type==='royal8:room-action'){
   if(action.action==='create'){
-   $('create-room-bet').value=String(action.bet||50);
-   $('create-room-code').value=String(action.code||'').trim().toUpperCase();
-   $('private-create').click();
+   connectOnline('create',String(action.code||'').trim().toUpperCase(),false,Number(action.bet)||50);
   }else if(action.action==='join'){
-   $('entry-code').value=String(action.code||'').trim().toUpperCase();
-   $('private-join-go').click();
+   connectOnline('join',String(action.code||'').trim().toUpperCase(),false,0);
   }
   return;
  }
