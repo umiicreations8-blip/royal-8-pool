@@ -586,10 +586,12 @@ let controlMode=null,controlPointer=null,powerStart=0,wheelStart=0;
 canvas.style.touchAction='none';pb.style.touchAction='none';wh.style.touchAction='none';
 function powerValue(e){
  const n=wide?e.clientY:e.clientX;
- const delta=(n-powerStart)*(wide?1:-1);
+ // Accept a pull in either direction. On portrait phones the bar sits
+ // beside the table; users may pull it inward or outward.
+ const delta=Math.abs(n-powerStart);
  const rect=pb.getBoundingClientRect();
  const extent=wide?rect.height:rect.width;
- return Math.max(0,Math.min(100,delta/Math.max(50,extent*.8)*100));
+ return Math.max(0,Math.min(100,delta/Math.max(35,extent*.8)*100));
 }
 function clearControl(){
  controlMode=null;controlPointer=null;drag=null;py=null;wy=null;
