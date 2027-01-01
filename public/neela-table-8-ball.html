@@ -81,7 +81,7 @@ body.open #menu-panel{display:flex;flex-direction:column}
 .match-logo{font-size:42px}.match-card h1{font-size:25px;margin:4px 0 6px}.match-card p{color:#c7d9e5;margin:0 0 18px;font-size:13px}
 .match-card button{width:100%;margin:5px 0;padding:13px;border-radius:13px;font-weight:750;background:linear-gradient(135deg,#eab84e,#c77d20);color:#16202a}
 .match-card button.secondary{background:#ffffff16;color:#fff;border:1px solid #ffffff32}.match-card input{width:100%;box-sizing:border-box;margin:5px 0;padding:12px;border-radius:11px;border:1px solid #ffffff35;background:#0d2638;color:#fff;font:inherit;text-align:center;text-transform:uppercase}
-#match-state{min-height:22px;color:#cdeaff;font-size:13px;margin-top:10px}#match-exit{display:none;position:fixed;z-index:60;right:12px;top:12px;width:auto;padding:10px 15px;background:#9b3038;color:#fff;border:1px solid #ffffff55;border-radius:12px;box-shadow:0 4px 16px #0008}body.online-playing #match-exit{display:block}
+#match-state{min-height:22px;color:#cdeaff;font-size:13px;margin-top:10px}#match-exit{display:none;position:fixed;z-index:60;right:12px;top:12px;width:auto;padding:10px 15px;background:#9b3038;color:#fff;border:1px solid #ffffff55;border-radius:12px;box-shadow:0 4px 16px #0008}body.online-playing #match-exit,body.practice-playing #match-exit{display:block!important}
 
 /* Compact spin shortcut: keep it on the right edge; open the large picker only when tapped. */
 #spin-row{display:flex!important;position:fixed;z-index:8;left:10px;right:auto;top:auto;bottom:10px;transform:none;width:auto!important;min-width:0;padding:3px;border-radius:10px;background:#173344d9;box-shadow:0 4px 16px #0006;}
@@ -430,7 +430,7 @@ body.online-playing #lobby-player-badge{display:none}
         <button class="bet-card" data-bet="1000"><span class="bet-icon">👑</span><small>ROYAL TABLE</small><strong>1,000</strong><em>COINS</em><span class="bet-cta">PLAY NOW ↗</span></button>
       </div>
     </section>
-    <button class="practice-link" id="play-computer"><span class="practice-icon">🎯</span><span class="practice-copy"><b>Practice arena</b><small>Play a free match vs computer</small></span><strong>PLAY FREE ↗</strong></button>
+    <button class="practice-link" id="play-computer"><span class="practice-icon">🎯</span><span class="practice-copy"><b>Practice</b><small>Play a free match vs computer</small></span><strong>PLAY FREE ↗</strong></button>
     <div id="match-state" aria-live="polite">Choose an entry table or create a private room.</div>
     <footer class="lobby-footer"><span>♛ ROYAL CLUB</span><span>FAIR PLAY · BIG SHOTS</span><span>EST. 2027</span></footer>
   </main>
@@ -474,14 +474,14 @@ let B,turn,grp,moving,hand,over,ang,shot,cpu=true,spin=[0,0],drag,msg,timer;
 const col=n=>COL[n>8?n-8:n],type=n=>n<8?0:1;
 function ui(){
   const p0=$('p0'),p1=$('p1');
-  const label=p=>cpu?(p===0?'Aap':'Computer'):(p===0?'Player 1':'Player 2');
+  const label=p=>cpu?(p===0?(window.royal8PlayerId||'Aap'):'CPU'):(p===0?'Player 1':'Player 2');
   const groupText=p=>!grp?'Open table':grp[p]===0?'Solids':'Stripes';
   p0.className='p'+(turn===0&&!over?' on':'');
   p1.className='p'+(turn===1&&!over?' on':'');
   p0.textContent=label(0)+' · '+groupText(0)+(grp?' · '+left(0)+' baqi':'');
   p1.textContent=label(1)+' · '+groupText(1)+(grp?' · '+left(1)+' baqi':'');
   $('msg').textContent=msg;
-  $('side-name0').textContent=cpu?'Aap':'Player 1';$('side-name1').textContent=cpu?'Computer':'Player 2';
+  $('side-name0').textContent=cpu?(window.royal8PlayerId||'Aap'):'Player 1';$('side-name1').textContent=cpu?'CPU':'Player 2';
   $('side-p0').classList.toggle('active',turn===0&&!over);$('side-p1').classList.toggle('active',turn===1&&!over);
   $('pipe').innerHTML=B.filter(b=>b.n&&!b.in).length===0?'':B.filter(b=>b.n&&b.in).map(b=>'<i>'+b.n+'</i>').join('');
 }
@@ -643,7 +643,7 @@ async function connectOnline(mode,providedCode,autoMatch=false,stake=0){
  }catch(err){$('match-state').textContent='Match connect nahi hua. Code check karke dobara try karein.';setQuickMatchDisabled(false);if(onlineRoom?.socket?.readyState<2)onlineRoom.socket.close();onlineRoom=null;onlineActive=false}
  finally{onlineConnecting=false}
 }
-async function returnToLobby(status='Match finished. Lobby mein wapas aa rahe hain…'){
+async function returnToLobby(status='Match finished. Lobby mein wapas aa rahe hain…'){\n document.body.classList.remove('practice-playing');$('match-exit').style.display='none';
  landscapeRequested=false;
  clearTimeout(timer);
  const room=onlineRoom;onlineRoom=null;onlineActive=false;onlineStarted=false;onlinePlayerIndex=-1;remoteAim=null;document.body.classList.remove('online-playing');onlineApplyingShot=false;drag=null;pull=0;bar();
@@ -679,7 +679,7 @@ document.querySelectorAll('.bet-card').forEach(card=>card.addEventListener('clic
 $('match-exit').onclick=()=>returnToLobby('Match exit kar diya. Lobby mein wapas aa gaye.');
 $('private-create').onclick=()=>{const bet=Number($('create-room-bet').value);if(!Number.isInteger(bet)||bet<1||bet>1000000){$('match-state').textContent='Room bet 1 se 1,000,000 coins tak enter karein.';return;}if(bet>Number(window.royal8PlayerCoins||0)){$('match-state').textContent='Aapke wallet mein itne coins nahi hain.';return;}connectOnline('create',$('create-room-code').value.trim().toUpperCase(),false,bet)};
 $('private-join-go').onclick=()=>connectOnline('join',$('entry-code').value.trim().toUpperCase(),false,0);
-$('play-computer').addEventListener('click',()=>{try{showMatchmaking(false);requestLandscape();const lobby=$('match-entry');lobby.hidden=true;lobby.setAttribute('aria-hidden','true');cpu=true;onlineActive=false;onlineStarted=false;onlinePlayerIndex=-1;spin=[0,0];drawSpin();reset();$('side-name0').textContent=window.royal8PlayerId||'YOUR ID';$('side-name1').textContent='CPU';document.querySelectorAll('.player-avatar').forEach(el=>el.textContent='🎱');window.parent.postMessage({type:'royal8:match-started'},'*');$('msg').textContent='Practice match shuru — aap break karein.';}catch(error){$('match-state').textContent='Practice start nahi ho saka. Dobara tap karein.';console.error('Practice start failed',error);}});
+$('play-computer').onclick=(event)=>{event.preventDefault();try{const lobby=$('match-entry');if(!lobby){throw new Error('Lobby element missing')}showMatchmaking(false);cpu=true;onlineActive=false;onlineStarted=false;onlineConnecting=false;onlinePlayerIndex=-1;remoteAim=null;matchSocket=null;spin=[0,0];drawSpin();reset();$('side-name0').textContent=window.royal8PlayerId||'Aap';$('side-name1').textContent='CPU';document.querySelectorAll('.player-avatar').forEach(el=>el.textContent='🎱');lobby.hidden=true;lobby.setAttribute('aria-hidden','true');document.body.classList.add('practice-playing');$('match-exit').style.display='block';$('msg').textContent='Practice match — aap break karein.';window.parent.postMessage({type:'royal8:match-started'},'*');requestAnimationFrame(()=>{size();draw();});}catch(error){$('match-state').textContent='Practice start nahi ho saka: '+(error?.message||'Dobara try karein');console.error('Practice start failed',error);}};
 
 let lastFrame=0,physicsDebt=0;function loop(now){if(document.hidden){lastFrame=now;physicsDebt=0;requestAnimationFrame(loop);return}if(!lastFrame)lastFrame=now;physicsDebt+=Math.min(100,now-lastFrame);lastFrame=now;while(physicsDebt>=1000/60){if(moving)step();physicsDebt-=1000/60}draw();requestAnimationFrame(loop)}document.addEventListener('visibilitychange',()=>{lastFrame=0;physicsDebt=0});requestAnimationFrame(loop);
 </script></body></html>
