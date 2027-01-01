@@ -262,6 +262,69 @@ body.online-playing #lobby-player-badge{display:none}
 @media (orientation:portrait){.royal-lobby #match-entry{padding:0 3.2vw 8px!important}.royal-lobby .lobby-top{height:45px;min-height:45px}.royal-lobby .lobby-wrap{height:calc(100% - 49px)!important;gap:7px 10px!important}.royal-lobby .lobby-hero{min-height:64px}.royal-lobby .lobby-hero-mark{width:48px;height:48px;border-radius:15px}.royal-lobby .lobby-play-zone,.royal-lobby .lobby-side-zone{padding:9px;border-radius:16px}.royal-lobby .bet-card{min-height:clamp(105px,24vh,145px)!important;padding:6px 3px!important}.royal-lobby .bet-card .bet-icon{font-size:18px}.royal-lobby .private-actions{gap:6px!important}}
 @media(max-width:720px){.lobby-status-chip{display:none}.royal-lobby .lobby-wrap{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto auto auto!important;overflow-y:auto!important}.royal-lobby .lobby-hero,.royal-lobby .lobby-play-zone,.royal-lobby .lobby-side-zone,.royal-lobby #match-state,.royal-lobby .lobby-footer{grid-column:1!important}.royal-lobby .lobby-hero{min-height:76px}.royal-lobby .bet-rail{grid-template-columns:repeat(2,minmax(0,1fr))!important}.royal-lobby .bet-card{min-height:132px!important}.royal-lobby .private-actions{grid-template-columns:1fr!important}}
 
+
+/* Clean Royal lobby refinement */
+#match-entry.royal-lobby{
+  background:
+    radial-gradient(ellipse at 18% 0%,#dce9ff 0,transparent 42%),
+    radial-gradient(ellipse at 88% 8%,#e8e1ff 0,transparent 38%),
+    linear-gradient(145deg,#b7c9df,#aebbd4 55%,#c9c5df)!important;
+  color:#273650!important;
+  padding:0 clamp(14px,3vw,42px) 12px!important;
+}
+.royal-lobby .lobby-top{height:56px;min-height:56px;padding:0 2px!important;border-bottom:1px solid #ffffff75}
+.royal-lobby .lobby-brand{gap:10px!important}
+.royal-lobby .lobby-brand-ball{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:#ffffff72;border:1px solid #fff9;box-shadow:0 4px 14px #50658a20}
+.royal-lobby .lobby-brand b{font-size:13px!important;letter-spacing:1.5px!important}
+.royal-lobby .lobby-brand small{font-size:7px!important;letter-spacing:1.5px!important}
+.royal-lobby #lobby-player-badge{background:#ffffff70!important;border:1px solid #ffffffc9!important;box-shadow:0 5px 16px #52688b18!important;color:#34435e!important}
+.royal-lobby .lobby-wrap{height:calc(100% - 62px)!important;gap:10px 14px!important;grid-template-columns:minmax(0,1.55fr) minmax(285px,.85fr)!important}
+.royal-lobby .lobby-hero{min-height:76px!important;padding:0 12px!important;gap:18px!important}
+.royal-lobby .lobby-kicker{font-size:8px!important;letter-spacing:1.8px!important}
+.royal-lobby .lobby-hero h1{font-size:clamp(22px,2.8vw,34px)!important;letter-spacing:1.2px!important}
+.royal-lobby .lobby-hero p{font-size:10px!important;color:#65748e!important}
+.royal-lobby .lobby-hero-mark{width:56px;height:56px;border-radius:17px;transform:none!important;background:#ffffff60!important;box-shadow:0 7px 18px #53688b18,inset 0 1px #fff!important}
+.royal-lobby .lobby-play-zone,.royal-lobby .lobby-side-zone{padding:13px!important;border-radius:19px!important;background:#ffffff42!important;border:1px solid #ffffffa8!important;box-shadow:0 8px 24px #52688b18,inset 0 1px #ffffffc9!important;backdrop-filter:blur(22px) saturate(1.2)!important}
+.royal-lobby .lobby-section-heading{margin:0 1px 10px!important}
+.royal-lobby .lobby-section-heading>div>span{font-size:7px!important;letter-spacing:1.5px!important;color:#7960b8!important}
+.royal-lobby .lobby-section-heading h2{font-size:20px!important;font-weight:750!important}
+.royal-lobby .lobby-section-heading>small{font-size:7px!important;letter-spacing:1px!important}
+.royal-lobby .bet-rail{gap:7px!important}
+.royal-lobby .bet-card{min-height:clamp(132px,20vh,174px)!important;padding:10px 5px!important;gap:4px!important;border-radius:15px!important;background:#ffffff80!important;border:1px solid #ffffffd9!important;box-shadow:0 5px 14px #52688b15,inset 0 1px #fff!important;backdrop-filter:blur(16px)!important}
+.royal-lobby .bet-card.featured{background:linear-gradient(155deg,#e3dcffcc,#ffffff80)!important;border-color:#ffffff!important;box-shadow:0 7px 18px #7c62bd25,inset 0 1px #fff!important}
+.royal-lobby .bet-card .bet-icon{font-size:21px!important}
+.royal-lobby .bet-card small{font-size:6px!important;letter-spacing:.55px!important;color:#6b7890!important}
+.royal-lobby .bet-card strong{font-size:clamp(20px,2.1vw,28px)!important;color:#5d4aa5!important}
+.royal-lobby .bet-card em{font-size:7px!important;letter-spacing:1px!important}
+.royal-lobby .bet-card .bet-cta{padding:6px 4px!important;background:#7862b51b!important;color:#604ba8!important;font-size:7px!important;letter-spacing:.35px!important}
+.royal-lobby .bet-ribbon{top:6px;right:5px;font-size:5px!important;padding:3px 4px!important}
+.royal-lobby .private-section{padding:11px!important;border-radius:14px!important;background:#ffffff66!important;border:1px solid #ffffffb8!important}
+.royal-lobby .private-heading{gap:8px!important;margin-bottom:8px!important}
+.royal-lobby .private-heading b{font-size:9px!important;letter-spacing:.5px!important}
+.royal-lobby .private-heading small{font-size:7px!important}
+.royal-lobby .private-actions{gap:8px!important}
+.royal-lobby .private-actions label{font-size:6px!important;letter-spacing:.55px!important}
+.royal-lobby .private-code-row input{height:30px!important;background:#ffffffb5!important;border:1px solid #ffffff!important;box-shadow:inset 0 1px 2px #5b6b8810!important}
+.royal-lobby .private-code-row button{height:30px!important;border-radius:9px!important;background:linear-gradient(135deg,#8469d1,#6653b4)!important;color:white!important;box-shadow:0 4px 10px #6c55b533!important}
+.royal-lobby .practice-link{margin-top:8px!important;padding:9px 11px!important;border-radius:13px!important;background:#ffffff68!important;border:1px solid #ffffffb8!important;box-shadow:none!important}
+.royal-lobby .practice-copy b{font-size:9px!important}
+.royal-lobby .practice-copy small{font-size:7px!important}
+.royal-lobby #match-state{font-size:8px!important;color:#586984!important}
+.royal-lobby .lobby-footer{opacity:.65!important}
+@media(max-width:720px){
+ .royal-lobby .lobby-wrap{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto auto auto!important;gap:8px!important}
+ .royal-lobby .lobby-hero{min-height:68px!important}
+ .royal-lobby .lobby-play-zone,.royal-lobby .lobby-side-zone{padding:11px!important}
+ .royal-lobby .bet-rail{grid-template-columns:repeat(5,minmax(112px,1fr))!important;overflow-x:auto!important;scroll-snap-type:x mandatory!important;padding:3px 1px 7px!important}
+ .royal-lobby .bet-card{min-height:125px!important;scroll-snap-align:start!important}
+ .royal-lobby .private-actions{grid-template-columns:1fr 1fr!important}
+}
+@media(max-width:420px){
+ .royal-lobby .private-actions{grid-template-columns:1fr!important}
+ .royal-lobby .lobby-hero-mark{display:none!important}
+ .royal-lobby .lobby-hero h1{font-size:21px!important}
+}
+
 </style></head><body>
 <section id="match-entry" class="royal-lobby">
   <header class="lobby-top">
