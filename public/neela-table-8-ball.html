@@ -325,6 +325,19 @@ body.online-playing #lobby-player-badge{display:none}
  .royal-lobby .lobby-hero h1{font-size:21px!important}
 }
 
+
+/* Layered ambient liquid-glass lighting */
+#match-entry.royal-lobby{position:relative!important;isolation:isolate!important;overflow:hidden!important;background:linear-gradient(135deg,#a9bdd8 0%,#c4c8e2 48%,#b9b4d8 100%)!important}
+#match-entry.royal-lobby:before,#match-entry.royal-lobby:after{content:"";position:absolute;pointer-events:none;z-index:-1;border-radius:50%;filter:blur(34px);transform:translateZ(0)}
+#match-entry.royal-lobby:before{width:58vw;height:58vw;min-width:360px;min-height:360px;left:-16vw;top:-35vw;background:radial-gradient(circle at 42% 45%,rgba(255,255,255,.92) 0%,rgba(181,216,255,.72) 27%,rgba(124,164,238,.28) 52%,transparent 72%);animation:royalAmbientBlue 19s ease-in-out infinite alternate}
+#match-entry.royal-lobby:after{width:55vw;height:55vw;min-width:340px;min-height:340px;right:-18vw;bottom:-38vw;background:radial-gradient(circle at 45% 45%,rgba(255,255,255,.8) 0%,rgba(205,185,255,.7) 27%,rgba(143,118,220,.27) 55%,transparent 73%);animation:royalAmbientLilac 23s ease-in-out infinite alternate}
+#match-entry.royal-lobby .lobby-wrap,#match-entry.royal-lobby .lobby-top{position:relative;z-index:1}
+#match-entry.royal-lobby .lobby-play-zone,#match-entry.royal-lobby .lobby-side-zone{background:linear-gradient(135deg,rgba(255,255,255,.43),rgba(237,241,255,.17))!important;border-color:rgba(255,255,255,.7)!important;box-shadow:0 18px 42px rgba(69,83,135,.13),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.18)!important;backdrop-filter:blur(26px) saturate(1.35)!important}
+#match-entry.royal-lobby .bet-card,#match-entry.royal-lobby .private-section,#match-entry.royal-lobby .practice-link{backdrop-filter:blur(20px) saturate(1.35)!important}
+@keyframes royalAmbientBlue{from{transform:translate3d(-2%,0,0) scale(.94)}to{transform:translate3d(8%,7%,0) scale(1.08)}}
+@keyframes royalAmbientLilac{from{transform:translate3d(3%,0,0) scale(1)}to{transform:translate3d(-8%,-7%,0) scale(1.1)}}
+@media(prefers-reduced-motion:reduce){#match-entry.royal-lobby:before,#match-entry.royal-lobby:after{animation:none!important}}
+
 </style></head><body>
 <section id="match-entry" class="royal-lobby">
   <header class="lobby-top">
