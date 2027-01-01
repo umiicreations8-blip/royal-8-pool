@@ -649,7 +649,7 @@ async function returnToLobby(status='Match finished. Lobby mein wapas aa rahe ha
  const room=onlineRoom;onlineRoom=null;onlineActive=false;onlineStarted=false;onlinePlayerIndex=-1;remoteAim=null;document.body.classList.remove('online-playing');onlineApplyingShot=false;drag=null;pull=0;bar();
  if(matchSocket){try{matchSocket.close(1000,'Return to lobby')}catch(e){}matchSocket=null}
  if(room?.socket&&room.socket.readyState<2){try{room.socket.close(1000,'Return to lobby')}catch(e){}}
- cpu=false;reset();window.parent.postMessage({type:'royal8:lobby'},'*');$('match-entry').hidden=false;$('match-state').textContent=status;setQuickMatchDisabled(false);
+ cpu=false;reset();window.parent.postMessage({type:'royal8:lobby'},'*');$('match-entry').hidden=false;$('match-entry').removeAttribute('aria-hidden');$('match-state').textContent=status;setQuickMatchDisabled(false);
 
  
 }
@@ -679,7 +679,7 @@ document.querySelectorAll('.bet-card').forEach(card=>card.addEventListener('clic
 $('match-exit').onclick=()=>returnToLobby('Match exit kar diya. Lobby mein wapas aa gaye.');
 $('private-create').onclick=()=>{const bet=Number($('create-room-bet').value);if(!Number.isInteger(bet)||bet<1||bet>1000000){$('match-state').textContent='Room bet 1 se 1,000,000 coins tak enter karein.';return;}if(bet>Number(window.royal8PlayerCoins||0)){$('match-state').textContent='Aapke wallet mein itne coins nahi hain.';return;}connectOnline('create',$('create-room-code').value.trim().toUpperCase(),false,bet)};
 $('private-join-go').onclick=()=>connectOnline('join',$('entry-code').value.trim().toUpperCase(),false,0);
-$('play-computer').onclick=()=>{requestLandscape();$('match-entry').hidden=true;cpu=true;reset()};
+$('play-computer').addEventListener('click',()=>{try{showMatchmaking(false);requestLandscape();const lobby=$('match-entry');lobby.hidden=true;lobby.setAttribute('aria-hidden','true');cpu=true;onlineActive=false;onlineStarted=false;onlinePlayerIndex=-1;spin=[0,0];drawSpin();reset();$('msg').textContent='Practice match shuru — aap break karein.';}catch(error){$('match-state').textContent='Practice start nahi ho saka. Dobara tap karein.';console.error('Practice start failed',error);}});
 
 let lastFrame=0,physicsDebt=0;function loop(now){if(document.hidden){lastFrame=now;physicsDebt=0;requestAnimationFrame(loop);return}if(!lastFrame)lastFrame=now;physicsDebt+=Math.min(100,now-lastFrame);lastFrame=now;while(physicsDebt>=1000/60){if(moving)step();physicsDebt-=1000/60}draw();requestAnimationFrame(loop)}document.addEventListener('visibilitychange',()=>{lastFrame=0;physicsDebt=0});requestAnimationFrame(loop);
 </script></body></html>
