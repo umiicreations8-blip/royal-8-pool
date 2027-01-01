@@ -165,6 +165,15 @@ export default function App() {
   </form></main>;
 
   return <main className={`game-shell ${tab === "home" ? "play-lobby" : ""}`}>
+    <style>{`
+      body.royal-game-fullscreen .player-bar,
+      body.royal-game-fullscreen > #root .hub-nav,
+      body.royal-game-fullscreen .floating-game-nav { display:none!important; }
+      body.royal-game-fullscreen .game-shell { position:fixed!important; inset:0!important; width:100vw!important; height:100dvh!important; min-height:0!important; margin:0!important; padding:0!important; overflow:hidden!important; background:#101c34!important; }
+      body.royal-game-fullscreen #game-frame { position:fixed!important; inset:0!important; width:100vw!important; height:100dvh!important; margin:0!important; padding:0!important; border:0!important; border-radius:0!important; overflow:hidden!important; }
+      body.royal-game-fullscreen #game-frame iframe { display:block!important; width:100%!important; height:100%!important; min-height:100%!important; border:0!important; }
+      body.royal-game-fullscreen .hub-panel { display:none!important; }
+    `}</style>
     <header className="player-bar"><div><small>ROYAL 8 POOL</small><span className="player-id">{profile?.playerId || makePlayerId(user.uid)}</span></div><div className="coin-pill">🪙 {profile?.coins ?? "…"}</div><button type="button" className="wallet-nav-button" onClick={()=>setTab("wallet")}>WALLET</button>{isAdmin&&<button type="button" className="wallet-nav-button" onClick={()=>setTab("admin")}>ADMIN</button>}<button className="logout" onClick={()=>signOut(auth)}>Logout</button></header>
     <nav className="hub-nav">{([...(["home","friends","rooms","wallet"] as const), ...(isAdmin ? ["admin" as const] : [])]).map(t=><button className={tab===t?"selected":""} key={t} onClick={()=>setTab(t)}>{({home:"Play",friends:"Find Player",rooms:"Rooms",wallet:"Wallet",admin:"Admin"})[t]}</button>)}</nav>
 
