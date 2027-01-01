@@ -471,7 +471,7 @@ function requestLandscape(){
 
 const R=11,L=30,T=30,W=340,H=690,K=[[L,T],[L+W,T],[L,T+H/2],[L+W,T+H/2],[L,T+H],[L+W,T+H]];
 const COL=['#f6f1de','#ffc20e','#0b47a8','#d5211b','#4a2185','#f2691a','#08763f','#7d1326','#141414'];
-let B,turn,grp,moving,hand,over,ang,shot,cpu=true,spin=[0,0],drag,msg,timer;
+let B,turn,grp,moving,hand,over,ang,shot,cpu=true,spin=[0,0],drag,msg,timer,practiceActive=false;
 const col=n=>COL[n>8?n-8:n],type=n=>n<8?0:1;
 function ui(){
   const p0=$('p0'),p1=$('p1');
@@ -678,7 +678,7 @@ async function quickMatch(stake=0){
  }catch(e){showMatchmaking(false);$('match-state').textContent='Connection failed';setQuickMatchDisabled(false);matchSocket=null}
 }
 document.querySelectorAll('.bet-card').forEach(card=>card.addEventListener('click',()=>quickMatch(Number(card.dataset.bet)||0)));
-$('match-exit').onclick=()=>returnToLobby('Match exit kar diya. Lobby mein wapas aa gaye.');
+$('match-exit').onclick=()=>{practiceActive=false;returnToLobby('Match exit kar diya. Lobby mein wapas aa gaye.');};
 $('private-create').onclick=()=>{const bet=Number($('create-room-bet').value);if(!Number.isInteger(bet)||bet<1||bet>1000000){$('match-state').textContent='Room bet 1 se 1,000,000 coins tak enter karein.';return;}if(bet>Number(window.royal8PlayerCoins||0)){$('match-state').textContent='Aapke wallet mein itne coins nahi hain.';return;}connectOnline('create',$('create-room-code').value.trim().toUpperCase(),false,bet)};
 $('private-join-go').onclick=()=>connectOnline('join',$('entry-code').value.trim().toUpperCase(),false,0);
 function startPracticeMatch(event){
@@ -690,10 +690,10 @@ function startPracticeMatch(event){
   if(matchSocket){try{matchSocket.close(1000,'Practice selected')}catch(e){}matchSocket=null;}
   if(onlineRoom?.socket&&onlineRoom.socket.readyState<2){try{onlineRoom.socket.close(1000,'Practice selected')}catch(e){}}
   onlineRoom=null;onlineActive=false;onlineStarted=false;onlineConnecting=false;onlinePlayerIndex=-1;remoteAim=null;
-  cpu=true;spin=[0,0];drawSpin();
+  cpu=true;practiceActive=true;spin=[0,0];drawSpin();
   document.body.classList.add('practice-playing');
   lobby.hidden=true;lobby.setAttribute('hidden','');lobby.setAttribute('aria-hidden','true');
-  stage.style.display='flex';canvas.style.display='block';
+  stage.style.setProperty('display','flex','important');canvas.style.setProperty('display','block','important');
   $('match-exit').style.display='block';
   size();reset();
   document.querySelectorAll('.player-avatar').forEach(el=>el.textContent='🎱');
@@ -709,5 +709,5 @@ function startPracticeMatch(event){
 }
 window.startPracticeMatch=startPracticeMatch;
 
-let lastFrame=0,physicsDebt=0;function loop(now){if(document.hidden){lastFrame=now;physicsDebt=0;requestAnimationFrame(loop);return}if(!lastFrame)lastFrame=now;physicsDebt+=Math.min(100,now-lastFrame);lastFrame=now;while(physicsDebt>=1000/60){if(moving)step();physicsDebt-=1000/60}draw();requestAnimationFrame(loop)}document.addEventListener('visibilitychange',()=>{lastFrame=0;physicsDebt=0});requestAnimationFrame(loop);
+let lastFrame=0,physicsDebt=0;function loop(now){if(practiceActive){document.body.classList.add('practice-playing');const lobby=$('match-entry'),stage=$('stage'),canvas=$('c');if(lobby){lobby.hidden=true;lobby.setAttribute('hidden','');lobby.setAttribute('aria-hidden','true')}if(stage)stage.style.setProperty('display','flex','important');if(canvas)canvas.style.setProperty('display','block','important')}if(document.hidden){lastFrame=now;physicsDebt=0;requestAnimationFrame(loop);return}if(!lastFrame)lastFrame=now;physicsDebt+=Math.min(100,now-lastFrame);lastFrame=now;while(physicsDebt>=1000/60){if(moving)step();physicsDebt-=1000/60}draw();requestAnimationFrame(loop)}document.addEventListener('visibilitychange',()=>{lastFrame=0;physicsDebt=0});requestAnimationFrame(loop);
 </script></body></html>
