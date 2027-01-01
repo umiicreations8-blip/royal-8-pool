@@ -85,13 +85,13 @@ body.open #menu-panel{display:flex;flex-direction:column}
 body.practice-playing #match-entry{display:none!important;visibility:hidden!important;pointer-events:none!important}body.practice-playing #stage,body.practice-playing #wrap,body.practice-playing #c,body.practice-playing #players-side{visibility:visible!important;opacity:1!important}body.practice-playing #stage{z-index:4!important}
 
 /* Compact spin shortcut: keep it on the right edge; open the large picker only when tapped. */
-#spin-row{display:flex!important;position:fixed;z-index:8;left:10px;right:auto;top:auto;bottom:10px;transform:none;width:auto!important;min-width:0;padding:3px;border-radius:10px;background:#173344d9;box-shadow:0 4px 16px #0006;}
+#spin-row{display:flex!important;position:fixed;z-index:30;left:auto;right:10px;top:auto;bottom:10px;transform:none;width:auto!important;min-width:0;padding:3px;border-radius:10px;background:#173344d9;box-shadow:0 4px 16px #0006;}
 #spin-row span{display:none!important}
 #spin-row #sp{display:block;width:30px;height:30px;touch-action:manipulation;cursor:pointer;}
 #pop{cursor:crosshair}
 #pop canvas{width:min(210px,62vw)!important;height:auto!important;padding:10px;border-radius:18px;background:linear-gradient(145deg,#24495b,#102b3b);box-shadow:0 12px 40px #0009;}
-@media (orientation:portrait){#spin-row{left:9px;right:auto;top:auto;bottom:10px;}}
-@media (orientation:landscape){body.land #spin-row{left:10px;right:auto;top:auto;bottom:10px;transform:none;}}
+@media (orientation:portrait){#spin-row{left:auto;right:10px;top:auto;bottom:10px;}}
+@media (orientation:landscape){body.land #spin-row{left:auto;right:10px;top:auto;bottom:10px;transform:none;}}
 
 #lobby-player-badge{position:fixed;z-index:55;top:calc(10px + env(safe-area-inset-top,0px));right:12px;display:flex;align-items:flex-end;flex-direction:column;gap:3px;max-width:58vw;padding:9px 12px;border:1px solid #ffffff38;border-radius:13px;background:#0c2638d9;color:#fff;box-shadow:0 5px 18px #0005;backdrop-filter:blur(12px);font:12px system-ui,sans-serif}
 #lobby-player-badge strong{font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -576,14 +576,15 @@ const Y=sy*900/(900*Math.cos(t)+sy*Math.sin(t)),X=sx*(900-Y*Math.sin(t))/900,a=X
 function sendAim(){if(!onlineActive||!onlineStarted||onlinePlayerIndex!==turn||!onlineRoom)return;const now=performance.now();if(now-lastAimSent<45)return;lastAimSent=now;onlineRoom.send('aim',{angle:ang,power:pull})}
 function move(e){if(!drag)return;const p=pos(e),c=B[0];if(drag=='ball'){const n={x:Math.max(L+R,Math.min(L+W-R,p.x)),y:Math.max(T+R,Math.min(T+H-R,p.y))};
 if(!B.some(b=>b.n&&!b.in&&Math.hypot(b.x-n.x,b.y-n.y)<2*R))Object.assign(c,n)}else ang=Math.atan2(p.y-c.y,p.x-c.x);sendAim()}
-$('c').onpointerdown=e=>{if(busy())return;const p=pos(e);drag=hand&&Math.hypot(p.x-B[0].x,p.y-B[0].y)<28?'ball':'aim';$('c').setPointerCapture(e.pointerId);move(e)};
-$('c').onpointermove=move;$('c').onpointerup=$('c').onpointercancel=()=>drag=null;
-let py=null,wy=null;
-$('pb').onpointerdown=e=>{if(busy())return;py=wide?e.clientY:e.clientX;$('pb').setPointerCapture(e.pointerId)};
-$('pb').onpointermove=e=>{if(py===null)return;pull=Math.max(0,Math.min(100,((wide?e.clientY:e.clientX)-py)*(wide?1:-1)/($('pb')[wide?'clientHeight':'clientWidth']*.8)*100));bar();sendAim()};
-$('pb').onpointerup=()=>{const p=pull;py=null;pull=0;if(p>4&&!busy())shoot(p);bar()};$('pb').onpointercancel=()=>{py=null;pull=0;bar()};
-$('wh').onpointerdown=e=>{wy=wide?e.clientY:e.clientX;$('wh').setPointerCapture(e.pointerId)};
-$('wh').onpointermove=e=>{if(wy===null||busy())return;const n=wide?e.clientY:e.clientX,d=n-wy;wy=n;ang+=d*.0025;gear+=d;$('wh').style[wide?'backgroundPositionY':'backgroundPositionX']=gear+'px';sendAim()};
+$('c').style.touchAction='none';$('pb').style.touchAction='none';$('wh').style.touchAction='none';
+$('c').onpointerdown=e=>{e.preventDefault();if(busy())return;const p=pos(e);drag=hand&&Math.hypot(p.x-B[0].x,p.y-B[0].y)<28?'ball':'aim';$('c').setPointerCapture(e.pointerId);move(e)};
+$('c').onpointermove=e=>{if(!drag)return;e.preventDefault();move(e)};$('c').onpointerup=$('c').onpointercancel=()=>{drag=null};
+let py=null,wy=null,powerStart=0,wheelStart=0;
+$('pb').onpointerdown=e=>{e.preventDefault();if(busy())return;py=e.pointerId;powerStart=wide?e.clientY:e.clientX;pull=0;$('pb').setPointerCapture(e.pointerId)};
+$('pb').onpointermove=e=>{if(py!==e.pointerId)return;e.preventDefault();const n=wide?e.clientY:e.clientX,delta=(n-powerStart)*(wide?1:-1);pull=Math.max(0,Math.min(100,delta/Math.max(60,$('pb')[wide?'clientHeight':'clientWidth']*.8)*100));bar();sendAim()};
+$('pb').onpointerup=e=>{if(py!==e.pointerId)return;e.preventDefault();const n=wide?e.clientY:e.clientX,delta=(n-powerStart)*(wide?1:-1),p=Math.max(pull,Math.max(0,Math.min(100,delta/Math.max(60,$('pb')[wide?'clientHeight':'clientWidth']*.8)*100)));py=null;pull=0;if(p>4&&!busy())shoot(p);bar()};$('pb').onpointercancel=()=>{py=null;pull=0;bar()};
+$('wh').onpointerdown=e=>{e.preventDefault();wy=e.pointerId;wheelStart=wide?e.clientY:e.clientX;$('wh').setPointerCapture(e.pointerId)};
+$('wh').onpointermove=e=>{if(wy!==e.pointerId||busy())return;e.preventDefault();const n=wide?e.clientY:e.clientX,d=n-wheelStart;wheelStart=n;ang+=d*.006;gear+=d;$('wh').style[wide?'backgroundPositionY':'backgroundPositionX']=gear+'px';draw();sendAim()};
 $('wh').onpointerup=$('wh').onpointercancel=()=>wy=null;
 const sp=$('sp').getContext('2d');function drawSpin(){sp.setTransform(5,0,0,5,0,0);sp.clearRect(0,0,88,88);sp.fillStyle='#f4f1e6';sp.beginPath();sp.arc(44,44,42,0,7);sp.fill();sp.fillStyle='#d63a2f';sp.beginPath();sp.arc(44+spin[0]*30,44+spin[1]*30,9,0,7);sp.fill()}
 const sb=$('sb'),big=()=>{const g=sb.getContext('2d');g.clearRect(0,0,440,440);g.drawImage($('sp'),0,0)};let sd=false;const pick=e=>{const r=sb.getBoundingClientRect();let a=(e.clientX-r.left)/120-1,b=(e.clientY-r.top)/120-1;const d=Math.max(1,Math.hypot(a,b));spin=[a/d,b/d];drawSpin();big()};
