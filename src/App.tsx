@@ -175,10 +175,12 @@ export default function App() {
   return <main className={`game-shell ${tab === "home" ? "play-lobby" : ""}`}>
     <style>{`
       .royal-popup-backdrop{position:fixed;inset:0;z-index:100050;display:grid;place-items:center;padding:18px;background:rgba(3,10,24,.68);backdrop-filter:blur(14px)}
-      .royal-popup{position:relative;width:min(560px,100%);max-height:min(84dvh,760px);overflow:auto;margin:0!important;padding:26px!important;border:1px solid rgba(255,255,255,.2);border-radius:24px;background:linear-gradient(145deg,rgba(25,45,76,.97),rgba(9,20,39,.98));box-shadow:0 24px 90px #0009}
+      .royal-popup{position:relative;box-sizing:border-box;width:min(560px,100%);max-width:100%;max-height:calc(100dvh - 36px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;margin:0!important;padding:26px!important;border:1px solid rgba(255,255,255,.2);border-radius:24px;background:linear-gradient(145deg,rgba(25,45,76,.97),rgba(9,20,39,.98));box-shadow:0 24px 90px #0009}
       .royal-popup-close{position:absolute;right:14px;top:12px;width:38px;height:38px;border:1px solid #ffffff30;border-radius:50%;background:#ffffff16;color:white;font-size:18px}
       .royal-popup .wallet-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
       .royal-popup input{max-width:100%;box-sizing:border-box}
+      .royal-popup-backdrop{box-sizing:border-box;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));overflow-y:auto}
+      @media(max-width:600px){.royal-popup{width:100%;padding:22px 16px!important;border-radius:20px}.royal-popup h2{padding-right:38px}.royal-popup .wallet-grid{grid-template-columns:1fr}}
 
       body.royal-game-fullscreen .player-bar,
       body.royal-game-fullscreen .hub-nav,
