@@ -390,7 +390,26 @@ body.online-playing #lobby-player-badge{display:none}
   .royal-lobby .bet-card{min-height:118px!important;padding:10px!important}
   .royal-lobby .bet-card:last-child{min-height:92px!important}
 }
+
+/* Miniclip-inspired opponent matchmaking overlay (original Royal 8 styling). */
+#royal-matchmaking{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:18px;background:radial-gradient(ellipse at 50% 38%,rgba(44,61,111,.88),rgba(10,17,39,.96) 72%);backdrop-filter:blur(16px);color:#fff}
+#royal-matchmaking[hidden]{display:none!important}
+.rm-card{width:min(440px,100%);padding:26px 22px 22px;border:1px solid #ffffff38;border-radius:25px;background:linear-gradient(145deg,#ffffff20,#ffffff08);box-shadow:0 25px 80px #030817a8,inset 0 1px #ffffff38;text-align:center}
+.rm-kicker{font-size:9px;letter-spacing:2.5px;font-weight:900;color:#b9a7ff}
+.rm-title{margin:8px 0 4px;font-size:clamp(22px,5vw,30px);letter-spacing:1px}
+.rm-copy{margin:0;color:#c5cce2;font-size:12px}
+.rm-search-stage{position:relative;width:174px;height:174px;margin:20px auto 15px;display:grid;place-items:center}
+.rm-ring{position:absolute;inset:7px;border:1px solid #b8a7ff70;border-radius:50%;animation:rmOrbit 2.6s linear infinite}
+.rm-ring:nth-child(2){inset:22px;border-style:dashed;animation-duration:5s;animation-direction:reverse}
+.rm-ring:nth-child(3){inset:0;border-color:#7de4ff55;animation-duration:7s}
+.rm-ball{position:relative;z-index:2;width:78px;height:78px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#fff,#dce5f4 34%,#7d8ba9 75%,#27324e);box-shadow:0 0 28px #a99bff8a,0 12px 24px #0008,inset -8px -9px 15px #17213c80;font-size:39px;animation:rmFloat 1.5s ease-in-out infinite}
+.rm-ball span{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#101522;color:#fff;font-size:22px;font-weight:900}
+.rm-dots{display:flex;justify-content:center;gap:6px;margin:12px 0 20px}.rm-dots i{width:7px;height:7px;border-radius:50%;background:#c4b5fd;animation:rmPulse .9s ease-in-out infinite}.rm-dots i:nth-child(2){animation-delay:.15s}.rm-dots i:nth-child(3){animation-delay:.3s}
+.rm-cancel{padding:11px 24px;border:1px solid #ffffff55;border-radius:12px;background:#ffffff16;color:#fff;font-weight:800}
+@keyframes rmOrbit{to{transform:rotate(360deg)}}@keyframes rmFloat{50%{transform:translateY(-7px) scale(1.04)}}@keyframes rmPulse{50%{opacity:.25;transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.rm-ring,.rm-ball,.rm-dots i{animation:none!important}}
 </style></head><body>
+<section id="royal-matchmaking" hidden aria-live="polite"><div class="rm-card"><div class="rm-kicker">ROYAL 8 POOL · ONLINE</div><h2 class="rm-title">Finding an opponent</h2><p class="rm-copy" id="rm-copy">Searching for a player at your table…</p><div class="rm-search-stage"><i class="rm-ring"></i><i class="rm-ring"></i><i class="rm-ring"></i><div class="rm-ball"><span>8</span></div></div><div class="rm-dots"><i></i><i></i><i></i></div><button class="rm-cancel" id="rm-cancel" type="button">CANCEL SEARCH</button></div></section>
 <section id="match-entry" class="royal-lobby">
   <header class="lobby-top">
     <div class="lobby-brand"><span class="lobby-brand-ball">🎱</span><div><b>ROYAL 8 POOL</b><small>THE TABLE IS YOURS</small></div></div>
@@ -411,17 +430,6 @@ body.online-playing #lobby-player-badge{display:none}
         <button class="bet-card" data-bet="1000"><span class="bet-icon">👑</span><small>ROYAL TABLE</small><strong>1,000</strong><em>COINS</em><span class="bet-cta">PLAY NOW ↗</span></button>
       </div>
     </section>
-    <section class="lobby-side-zone">
-      <div class="lobby-section-heading"><div><span>02 / YOUR ROOM</span><h2>Private <em>table</em></h2></div><span class="lobby-lock">⌑</span></div>
-      <div class="private-section">
-        <div class="private-heading"><span class="private-icon">🔐</span><div><b>PLAY WITH FRIENDS</b><small>Create a room or join with a code</small></div></div>
-        <div class="private-actions">
-          <div class="private-create-box"><label for="create-room-bet">ENTRY BET · COINS</label><div class="private-code-row"><input id="create-room-bet" type="number" min="1" max="1000000" step="1" value="50" inputmode="numeric" aria-label="Room bet in coins"></div><label for="create-room-code">YOUR ROOM CODE</label><div class="private-code-row"><input id="create-room-code" maxlength="8" placeholder="E.G. UMAIR88" autocomplete="off"><button id="private-create">CREATE</button></div><small>Share your code with a friend.</small></div>
-          <div class="private-join-box"><label for="entry-code">JOIN A FRIEND'S ROOM</label><div class="private-code-row"><input id="entry-code" maxlength="8" placeholder="ENTER ROOM CODE" autocomplete="off"><button id="private-join-go">JOIN</button></div><small>Enter the exact room code.</small></div>
-        </div>
-      </div>
-      <button class="practice-link" id="play-computer"><span class="practice-icon">🎯</span><span class="practice-copy"><b>Practice arena</b><small>Play a free match vs computer</small></span><strong>PLAY FREE ↗</strong></button>
-    </section>
     <div id="match-state" aria-live="polite">Choose an entry table or create a private room.</div>
     <footer class="lobby-footer"><span>♛ ROYAL CLUB</span><span>FAIR PLAY · BIG SHOTS</span><span>EST. 2027</span></footer>
   </main>
@@ -432,6 +440,20 @@ body.online-playing #lobby-player-badge{display:none}
 
 <script>
 const $=i=>document.getElementById(i),x=$('c').getContext('2d');
+window.addEventListener('message',event=>{
+ const action=event.data;
+ if(action?.type==='royal8:room-action'){
+  if(action.action==='create'){
+   $('create-room-bet').value=String(action.bet||50);
+   $('create-room-code').value=String(action.code||'').trim().toUpperCase();
+   $('private-create').click();
+  }else if(action.action==='join'){
+   $('entry-code').value=String(action.code||'').trim().toUpperCase();
+   $('private-join-go').click();
+  }
+  return;
+ }
+});
 window.addEventListener('message',event=>{
  const data=event.data;
  if(data?.type!=='royal8:player-profile'||!data.player)return;
@@ -635,20 +657,25 @@ async function returnToLobby(status='Match finished. Lobby mein wapas aa rahe ha
 }
 function makeOnlineCode(){return Math.random().toString(36).slice(2,7).toUpperCase()}
 function setQuickMatchDisabled(disabled){document.querySelectorAll('.bet-card').forEach(card=>{card.disabled=disabled;});}
+function showMatchmaking(active,message){
+ $('royal-matchmaking').hidden=!active;
+ if(message)$('rm-copy').textContent=message;
+}
+$('rm-cancel').onclick=()=>{if(matchSocket){try{matchSocket.close(1000,'Player cancelled search')}catch(e){}matchSocket=null;}showMatchmaking(false);setQuickMatchDisabled(false);$('match-state').textContent='Search cancelled.'};
 async function quickMatch(stake=0){
  requestLandscape();
  if(matchSocket||onlineConnecting||onlineActive)return;
  if(stake>Number(window.royal8PlayerCoins||0)){ $('match-state').textContent='Aapke wallet mein itne coins nahi hain. Chhota bet select karein.';return; }
- const nm='Player';$('match-state').textContent='🔎 Available player dhoond rahe hain…';setQuickMatchDisabled(true);
+ const nm='Player';$('match-state').textContent='🔎 Available player dhoond rahe hain…';setQuickMatchDisabled(true);showMatchmaking(true,'Searching for a player at your table…');
  try{
   const s=new WebSocket('wss://royal-8-pool.umiicreations8.workers.dev/matchmake?stake='+encodeURIComponent(stake)+'&name='+encodeURIComponent(nm));matchSocket=s;
   s.addEventListener('message',e=>{let p;try{p=JSON.parse(e.data)}catch{return}
-   if(p.type==='queued')$('match-state').textContent='⏳ '+p.data.message+' Aap queue mein hain…';
-   if(p.type==='match-found'){const d=p.data;$('match-state').textContent='Opponent mil gaya! Connecting…';matchSocket=null;s.close();connectOnline(d.mode,d.roomCode,true,stake)}
+   if(p.type==='queued'){$('match-state').textContent='⏳ '+p.data.message+' Aap queue mein hain…';showMatchmaking(true,p.data.message||'Searching for an opponent…');}
+   if(p.type==='match-found'){const d=p.data;showMatchmaking(false);$('match-state').textContent='Opponent mil gaya! Connecting…';matchSocket=null;s.close();connectOnline(d.mode,d.roomCode,true,stake)}
   });
-  s.addEventListener('error',()=>{$('match-state').textContent='Matchmaking connection failed. Dobara try karein.';setQuickMatchDisabled(false);matchSocket=null});
+  s.addEventListener('error',()=>{showMatchmaking(false);$('match-state').textContent='Matchmaking connection failed. Dobara try karein.';setQuickMatchDisabled(false);matchSocket=null});
   s.addEventListener('close',()=>{if(matchSocket===s)matchSocket=null});
- }catch(e){$('match-state').textContent='Connection failed';setQuickMatchDisabled(false);matchSocket=null}
+ }catch(e){showMatchmaking(false);$('match-state').textContent='Connection failed';setQuickMatchDisabled(false);matchSocket=null}
 }
 document.querySelectorAll('.bet-card').forEach(card=>card.addEventListener('click',()=>quickMatch(Number(card.dataset.bet)||0)));
 $('match-exit').onclick=()=>returnToLobby('Match exit kar diya. Lobby mein wapas aa gaye.');
