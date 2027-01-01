@@ -582,15 +582,15 @@ if(!B.some(b=>b.n&&!b.in&&Math.hypot(b.x-n.x,b.y-n.y)<2*R))Object.assign(c,n)}el
 // Unified pointer handling: one active touch at a time, tracked on window so
 // Android pointer-capture changes cannot strand the power, wheel or cue input.
 const pb=$('pb'),wh=$('wh'),canvas=$('c');
-let controlMode=null,controlPointer=null,powerStart=0,wheelStart=0;
+let controlMode=null,controlPointer=null,powerStart=0,powerPeak=0,wheelStart=0;
 canvas.style.touchAction='none';pb.style.touchAction='none';wh.style.touchAction='none';
 function powerValue(e){
  const n=wide?e.clientY:e.clientX;
- // Accept a pull in either direction. On portrait phones the bar sits
- // beside the table; users may pull it inward or outward.
- const delta=Math.abs(n-powerStart);
  const rect=pb.getBoundingClientRect();
  const extent=wide?rect.height:rect.width;
+ // Track the strongest pull during the gesture, not the pointer-up
+ // coordinate (Android may report a retargeted final coordinate).
+ const delta=Math.abs(n-powerStart);
  return Math.max(0,Math.min(100,delta/Math.max(35,extent*.8)*100));
 }
 function clearControl(){
@@ -605,7 +605,7 @@ function controlDown(mode,e){
  if(mode==='cue'){
   const p=pos(e);drag=hand&&Math.hypot(p.x-B[0].x,p.y-B[0].y)<28?'ball':'aim';move(e);
  }else if(mode==='power'){
-  powerStart=wide?e.clientY:e.clientX;pull=0;bar();
+  powerStart=wide?e.clientY:e.clientX;powerPeak=0;pull=0;bar();
  }else{
   wheelStart=wide?e.clientY:e.clientX;
  }
@@ -617,7 +617,7 @@ window.addEventListener('pointermove',e=>{
  if(controlPointer!==e.pointerId||!controlMode)return;
  e.preventDefault();
  if(controlMode==='cue'){move(e);draw();}
- else if(controlMode==='power'){pull=powerValue(e);bar();sendAim();}
+ else if(controlMode==='power'){powerPeak=Math.max(powerPeak,powerValue(e));pull=powerPeak;bar();}
  else{
   const n=wide?e.clientY:e.clientX,d=n-wheelStart;wheelStart=n;
   ang+=d*.009;gear+=d;
@@ -629,7 +629,7 @@ function finishControl(e,cancelled=false){
  if(controlPointer!==e.pointerId||!controlMode)return;
  const mode=controlMode;
  if(mode==='power'){
-  const p=cancelled?0:powerValue(e);
+  const p=cancelled?0:Math.max(powerPeak,powerValue(e));
   pull=0;bar();
   clearControl();
   if(p>3&&!busy())shoot(p);
