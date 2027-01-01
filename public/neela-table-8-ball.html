@@ -708,7 +708,6 @@ function startPracticeMatch(event){
  }
 }
 $('play-computer').addEventListener('click',startPracticeMatch);
-$('play-computer').addEventListener('pointerup',event=>{if(event.pointerType==='touch')startPracticeMatch(event);},{passive:false});
 
 let lastFrame=0,physicsDebt=0;function loop(now){if(document.hidden){lastFrame=now;physicsDebt=0;requestAnimationFrame(loop);return}if(!lastFrame)lastFrame=now;physicsDebt+=Math.min(100,now-lastFrame);lastFrame=now;while(physicsDebt>=1000/60){if(moving)step();physicsDebt-=1000/60}draw();requestAnimationFrame(loop)}document.addEventListener('visibilitychange',()=>{lastFrame=0;physicsDebt=0});requestAnimationFrame(loop);
 </script></body></html>
