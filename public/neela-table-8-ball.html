@@ -726,19 +726,21 @@ function showMatchmaking(active,message){
  $('royal-matchmaking').hidden=!active;
  if(message)$('rm-copy').textContent=message;
 }
-$('rm-cancel').onclick=()=>{if(matchSocket){try{matchSocket.close(1000,'Player cancelled search')}catch(e){}matchSocket=null;}showMatchmaking(false);setQuickMatchDisabled(false);$('match-state').textContent='Search cancelled.'};
+let botFallbackTimer=null;function startBotFallback(){if(onlineActive||onlineStarted)return;if(botFallbackTimer){clearTimeout(botFallbackTimer);botFallbackTimer=null;}if(matchSocket){try{matchSocket.close(1000,'Bot opponent selected')}catch(e){}matchSocket=null;}showMatchmaking(false);startPracticeMatch();$('match-state').textContent='Online player nahi mila — BOT opponent ke saath match shuru!';$('msg').textContent='BOT match — aap break karein.';ui();}
+$('rm-cancel').onclick=()=>{if(botFallbackTimer){clearTimeout(botFallbackTimer);botFallbackTimer=null;}if(matchSocket){try{matchSocket.close(1000,'Player cancelled search')}catch(e){}matchSocket=null;}showMatchmaking(false);setQuickMatchDisabled(false);$('match-state').textContent='Search cancelled.'};
 async function quickMatch(stake=0){
  requestLandscape();
  if(matchSocket||onlineConnecting||onlineActive)return;
+ if(botFallbackTimer){clearTimeout(botFallbackTimer);botFallbackTimer=null;}
  if(stake>Number(window.royal8PlayerCoins||0)){ $('match-state').textContent='Aapke wallet mein itne coins nahi hain. Chhota bet select karein.';return; }
  const nm='Player';$('match-state').textContent='🔎 Available player dhoond rahe hain…';setQuickMatchDisabled(true);showMatchmaking(true,'Searching for a player at your table…');
  try{
   const s=new WebSocket('wss://royal-8-pool.umiicreations8.workers.dev/matchmake?stake='+encodeURIComponent(stake)+'&name='+encodeURIComponent(nm));matchSocket=s;
   s.addEventListener('message',e=>{let p;try{p=JSON.parse(e.data)}catch{return}
-   if(p.type==='queued'){$('match-state').textContent='⏳ '+p.data.message+' Aap queue mein hain…';showMatchmaking(true,p.data.message||'Searching for an opponent…');}
-   if(p.type==='match-found'){const d=p.data;showMatchmaking(false);$('match-state').textContent='Opponent mil gaya! Connecting…';matchSocket=null;s.close();connectOnline(d.mode,d.roomCode,true,stake)}
+   if(p.type==='queued'){$('match-state').textContent='⏳ '+p.data.message+' Aap queue mein hain…';showMatchmaking(true,p.data.message||'Searching for an opponent…');if(!botFallbackTimer)botFallbackTimer=setTimeout(startBotFallback,12000);}
+   if(p.type==='match-found'){if(botFallbackTimer){clearTimeout(botFallbackTimer);botFallbackTimer=null;}const d=p.data;showMatchmaking(false);$('match-state').textContent='Opponent mil gaya! Connecting…';matchSocket=null;s.close();connectOnline(d.mode,d.roomCode,true,stake)}
   });
-  s.addEventListener('error',()=>{showMatchmaking(false);$('match-state').textContent='Matchmaking connection failed. Dobara try karein.';setQuickMatchDisabled(false);matchSocket=null});
+  s.addEventListener('error',()=>{if(botFallbackTimer){clearTimeout(botFallbackTimer);botFallbackTimer=null;}showMatchmaking(false);$('match-state').textContent='Server connect nahi hua — BOT match start ho raha hai.';matchSocket=null;startBotFallback();});
   s.addEventListener('close',()=>{if(matchSocket===s)matchSocket=null});
  }catch(e){showMatchmaking(false);$('match-state').textContent='Connection failed';setQuickMatchDisabled(false);matchSocket=null}
 }
