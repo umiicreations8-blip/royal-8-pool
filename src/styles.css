@@ -1,0 +1,154 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap');
+:root{font-family:Manrope,sans-serif;color:#f5f0e5;background:#07131a;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}*{box-sizing:border-box}body{margin:0;min-width:320px;min-height:100vh;background:radial-gradient(ellipse at 50% 45%,#124438 0%,#0a2223 38%,#07131a 75%)}button,input{font:inherit}.game{max-width:1180px;margin:auto;padding:0 30px 30px;min-height:100vh}header{height:76px;border-bottom:1px solid #ffffff19;display:flex;align-items:center;justify-content:space-between}.brand{color:#f5f0e5;text-decoration:none;font-size:13px;letter-spacing:.16em;font-weight:800}.brand b{color:#e4bd79}.alpha,.guest,small,.table-head,.table-foot,.power-label label,.note{font:10px 'DM Mono',monospace;letter-spacing:.12em;color:#91aaa2}.guest{border:1px solid #ffffff22;border-radius:30px;padding:10px 14px;color:#e4dfd3}.intro{display:flex;justify-content:space-between;align-items:end;padding:38px 0 28px;gap:20px}.intro small{color:#e4bd79}.intro h1{font-size:clamp(42px,7vw,76px);line-height:.98;letter-spacing:-.065em;margin:13px 0}.intro h1 i{font-family:'Playfair Display',serif;color:#e4bd79;font-weight:600}.intro p{color:#a6b7ae;font-size:13px;margin:0}.stats{display:flex;gap:26px;padding-bottom:5px}.stats div{display:grid;gap:8px}.stats b{font-size:25px}.table-card{padding:12px;border:1px solid #d9e8df28;border-radius:18px;background:linear-gradient(145deg,#ffffff13,#ffffff05);box-shadow:0 24px 80px #0005;backdrop-filter:blur(18px)}.table-head,.table-foot{display:flex;justify-content:space-between;padding:8px 10px;color:#a4b7ac;font-size:9px}.live{color:#9bd6a8}.live i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#72d99b;margin-right:7px;box-shadow:0 0 9px #72d99b}.table-card canvas{display:block;width:100%;height:auto;border-radius:8px;touch-action:none}.controls{display:flex;align-items:center;gap:22px;padding:22px 8px 10px}.power-label{display:flex;gap:10px;align-items:center;white-space:nowrap}.power-label b{color:#e4bd79;font-size:13px}.controls input{flex:1;accent-color:#e4bd79;min-width:70px}.controls button{border:1px solid #d9b77877;background:#ffffff0c;color:#e8c98f;border-radius:10px;padding:12px 17px;font-size:10px;letter-spacing:.08em;font-weight:800;cursor:pointer}.controls button:active{transform:scale(.97)}.note{text-align:center;color:#6f8983;margin:22px 0}@media(max-width:600px){.game{padding:0 13px 22px}header{height:62px}.alpha{display:none}.intro{padding:30px 2px 20px;align-items:center}.intro h1{font-size:clamp(39px,11vw,58px)}.intro p{max-width:250px;font-size:11px;line-height:1.6}.stats{gap:12px}.stats b{font-size:20px}.stats small{font-size:8px}.table-card{padding:7px;border-radius:13px}.table-head,.table-foot{font-size:7px;padding:7px 5px}.controls{gap:10px;padding:18px 2px}.power-label{display:grid;gap:4px}.power-label label{font-size:8px}.controls button{padding:10px;font-size:8px;white-space:nowrap}.note{font-size:8px}}
+.account-screen{min-height:100dvh;display:grid;place-items:center;padding:22px;box-sizing:border-box;background:radial-gradient(circle at 50% 10%,#245a78,#071522 68%);color:#f4f8ff;font-family:system-ui,sans-serif}
+.account-card{width:min(390px,100%);box-sizing:border-box;padding:27px 22px;border:1px solid #ffffff30;border-radius:25px;background:linear-gradient(145deg,#ffffff20,#ffffff09);box-shadow:0 25px 70px #0008;backdrop-filter:blur(18px);display:flex;flex-direction:column;gap:12px;text-align:center}
+.brand-ball{font-size:46px}.eyebrow{font-size:12px;letter-spacing:3px;color:#e9bd65;font-weight:800}.account-card h1{font-size:27px;margin:0}.account-card p{font-size:13px;color:#c2d5e3;margin:0 0 8px}
+.account-card input,.hub-panel input{width:100%;box-sizing:border-box;border:1px solid #ffffff35;border-radius:12px;padding:13px;background:#0c2638;color:white;font:inherit;outline:none}.gold-button{border:0;border-radius:13px;padding:14px 16px;background:linear-gradient(135deg,#f4ce75,#bd7b24);color:#17202a;font-weight:850;letter-spacing:.4px}.gold-button:disabled{opacity:.5}.text-button{background:transparent;color:#d7eaff;border:0;padding:10px}.account-error{font-size:12px;color:#ffb5b5;overflow-wrap:anywhere}
+.game-shell{min-height:100dvh;background:radial-gradient(ellipse at top,#173e59,#071522 75%);color:#f4f8ff;font-family:system-ui,sans-serif;padding:10px;box-sizing:border-box}.player-bar{display:flex;align-items:center;gap:10px;max-width:900px;margin:0 auto 10px;padding:10px 13px;border:1px solid #ffffff25;border-radius:16px;background:#ffffff12;backdrop-filter:blur(14px)}.player-bar>div:first-child{display:flex;flex-direction:column;min-width:0;flex:1}.player-bar small{font-size:10px;letter-spacing:2px;color:#eac16c}.player-bar strong{font-size:15px}.player-id{font-size:11px;color:#b7d2e5}.coin-pill{white-space:nowrap;border-radius:20px;padding:8px 11px;background:#e9b94a20;border:1px solid #e9b94a60;font-weight:800}.logout{border:1px solid #ffffff30;border-radius:10px;background:#ffffff12;color:white;padding:8px}.hub-nav{display:flex;gap:6px;max-width:900px;margin:0 auto 10px;overflow:auto}.hub-nav button{flex:1;min-width:max-content;border:1px solid #ffffff25;border-radius:12px;padding:10px 13px;background:#ffffff10;color:#d5e7f3}.hub-nav button.selected{background:#d6a641;color:#17202a;font-weight:800}.hub-panel{max-width:850px;margin:0 auto 12px;padding:18px;border:1px solid #ffffff25;border-radius:17px;background:#ffffff10;backdrop-filter:blur(12px)}.hub-panel h2{margin:0 0 7px;font-size:20px}.hub-panel p{color:#c2d5e3;font-size:13px}.hub-panel .gold-button{margin-top:8px;width:100%}.hub-note{margin-top:12px;color:#b9d0df;font-size:12px}.wallet-total{font-size:32px;font-weight:900;color:#f4cd72}.game-frame{height:min(76dvh,780px);min-height:420px;max-width:1100px;margin:auto;overflow:hidden;border:1px solid #ffffff25;border-radius:18px;background:#071522}.game-frame iframe{display:block;width:100%;height:100%;border:0}
+
+/* Expand the actual pool table to the entire phone screen after matchmaking. */
+body.royal-game-fullscreen .game-shell{padding:0!important;min-height:100dvh;overflow:hidden}
+body.royal-game-fullscreen .player-bar,
+body.royal-game-fullscreen .hub-nav,
+body.royal-game-fullscreen .hub-panel{display:none!important}
+body.royal-game-fullscreen .game-frame{position:fixed;inset:0;z-index:1000;width:100vw;height:100dvh;min-height:0;max-width:none;margin:0;border:0;border-radius:0;overflow:hidden;background:#101c22}
+body.royal-game-fullscreen .game-frame iframe{width:100%;height:100%;min-height:100dvh;border:0}
+
+
+/* Keep the lobby itself full-screen; do not shrink it inside the dashboard frame. */
+body:has(.game-shell.play-lobby){overflow:hidden}
+.game-shell.play-lobby{padding:0!important;min-height:100dvh;overflow:hidden}
+.game-shell.play-lobby .player-bar,
+.game-shell.play-lobby .hub-nav{display:none!important}
+.game-shell.play-lobby .game-frame{position:fixed;inset:0;z-index:100;width:100vw;height:100dvh;min-height:0;max-width:none;margin:0;border:0;border-radius:0;overflow:hidden;background:#101c22}
+.game-shell.play-lobby .game-frame iframe{display:block;width:100%;height:100%;min-height:100dvh;border:0}
+
+
+.wallet-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+.wallet-grid article,.request-card,.admin-player{display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid #ffffff24;border-radius:15px;background:#061a2a99}
+.wallet-grid h3,.hub-panel h3{margin:4px 0;color:#f2ce80}
+.wallet-grid p{margin:0 0 5px}
+.wallet-grid label,.admin-panel label{font-size:11px;color:#c4d6e2}
+.wallet-grid input,.admin-panel input{width:100%;box-sizing:border-box;border:1px solid #ffffff35;border-radius:11px;padding:12px;background:#0c2638;color:white;font:inherit}
+.jazz-info{border:1px dashed #e9bd6570;border-radius:10px;padding:11px;color:#f1d69c;font-size:12px;line-height:1.5}
+.admin-search{display:flex;gap:8px;margin:12px 0}.admin-search input{flex:1;min-width:0}.admin-search button{padding:0 16px}
+.admin-player span,.request-card span{font-size:12px;color:#c4d6e2}
+.request-card{margin:10px 0;overflow-wrap:anywhere}.request-card button{border:1px solid #e9bd6570;border-radius:9px;background:#ffffff12;color:#f4d58c;padding:10px;margin:4px 5px 0 0}.request-card a{color:#9ed5ff;font-size:13px}
+@media(max-width:620px){.wallet-grid{grid-template-columns:1fr}.admin-search{flex-wrap:wrap}.admin-search button{min-height:42px}}
+
+.admin-proof{display:flex;flex-direction:column;gap:8px;margin:7px 0;padding:11px;border:1px solid #e9bd6570;border-radius:12px;background:#ffffff08}.admin-proof strong{font-size:12px;color:#f2ce80}.admin-proof a{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:fit-content;text-decoration:none}.admin-proof img{display:block;width:min(100%,260px);max-height:190px;object-fit:contain;border:1px solid #ffffff35;border-radius:9px;background:#071522}.admin-proof span{font-size:11px;color:#9ed5ff}
+
+
+/* Dedicated wallet control lives inside the game header, not as a floating shortcut. */
+.wallet-nav-button{border:1px solid #f2cf83a8;border-radius:10px;padding:9px 13px;background:linear-gradient(135deg,#f5d58b,#bd842b);color:#17202a;font-size:11px;font-weight:900;letter-spacing:.05em;white-space:nowrap}
+.game-shell.play-lobby .player-bar{display:flex!important;position:fixed;top:8px;left:10px;right:10px;z-index:120;max-width:900px;margin:0 auto;background:#061a2acc;backdrop-filter:blur(16px)}
+.game-shell.play-lobby .hub-nav{display:none!important}
+.game-shell.play-lobby .player-bar>div:first-child{display:none}
+
+
+/* Royal 8 Pool — Smart Management Liquid Glass visual system */
+:root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;color:#26344a;background:#8297b7}
+body,.game-shell{
+  background:
+    radial-gradient(ellipse at 12% 12%,rgba(220,235,255,.82),transparent 36%),
+    radial-gradient(ellipse at 88% 18%,rgba(163,185,226,.68),transparent 38%),
+    radial-gradient(ellipse at 65% 88%,rgba(190,181,226,.55),transparent 42%),
+    linear-gradient(135deg,#91a8c8 0%,#758bac 48%,#a6a8c3 100%)!important;
+  color:#26344a!important;
+}
+.game-shell{position:relative;isolation:isolate;padding:16px 16px 110px!important;min-height:100dvh;overflow-x:hidden}
+.game-shell:before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 20% 20%,#ffffff65,transparent 35%),radial-gradient(ellipse at 80% 75%,#c4d9ff55,transparent 40%);filter:blur(32px)}
+.player-bar,.hub-panel,.wallet-grid article,.request-card{
+  color:#26344a!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.42),rgba(225,236,252,.20))!important;
+  border:1px solid rgba(255,255,255,.62)!important;
+  border-radius:22px!important;
+  box-shadow:0 18px 48px rgba(35,52,82,.15),inset 0 1px rgba(255,255,255,.78)!important;
+  backdrop-filter:blur(30px) saturate(1.6)!important;-webkit-backdrop-filter:blur(30px) saturate(1.6)!important;
+}
+.player-bar{max-width:1180px;margin:0 auto 16px!important;padding:12px 16px!important}
+.player-bar small,.player-id{color:#63748e!important}
+.coin-pill,.wallet-total{color:#6841bd!important;background:rgba(255,255,255,.36)!important;border:1px solid #ffffff8a!important;border-radius:16px!important}
+.hub-panel{max-width:1100px;margin:22px auto!important;padding:clamp(18px,3vw,30px)!important}
+.hub-panel h2,.hub-panel h3,.request-card b{color:#26344a!important}
+.hub-panel p,.hub-panel small,.wallet-grid label,.admin-panel label{color:#61718a!important}
+.hub-panel input,.wallet-grid input,.admin-panel input,.account-card input{
+  color:#26344a!important;background:rgba(255,255,255,.52)!important;border:1px solid rgba(255,255,255,.84)!important;border-radius:14px!important;box-shadow:inset 0 1px 2px #536b9010!important
+}
+.hub-panel input::placeholder,.account-card input::placeholder{color:#8997ab!important}
+.gold-button,.request-card button,.wallet-nav-button{
+  color:#fff!important;background:linear-gradient(135deg,#a78bfa,#8b5cf6 48%,#6d35d4)!important;border:1px solid rgba(255,255,255,.72)!important;border-radius:14px!important;
+  box-shadow:0 9px 24px rgba(109,53,212,.27),inset 0 1px rgba(255,255,255,.46)!important;text-shadow:0 1px 2px #35176a30!important
+}
+.logout{color:#52627a!important;background:rgba(255,255,255,.48)!important;border:1px solid #ffffffa6!important;border-radius:13px!important}
+.jazz-info{background:rgba(255,255,255,.30)!important;border:1px solid #ffffff9c!important;color:#53647d!important;border-radius:16px!important}
+.hub-note{color:#5b6c85!important}
+.floating-game-nav{
+  position:fixed!important;left:50%!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;z-index:500!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;width:max-content!important;max-width:calc(100vw - 20px)!important;
+  margin:0!important;padding:8px!important;overflow:visible!important;
+  background:linear-gradient(145deg,rgba(245,250,255,.62),rgba(206,222,244,.30))!important;
+  border:1px solid rgba(255,255,255,.76)!important;border-radius:28px!important;
+  box-shadow:0 20px 56px rgba(28,45,75,.24),inset 0 1px rgba(255,255,255,.9)!important;
+  backdrop-filter:blur(38px) saturate(1.8)!important;-webkit-backdrop-filter:blur(38px) saturate(1.8)!important
+}
+.floating-game-nav button{
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;flex:0 0 42px!important;min-width:42px!important;height:42px!important;padding:0!important;
+  color:#41516c!important;background:rgba(255,255,255,.32)!important;border:1px solid rgba(255,255,255,.55)!important;border-radius:999px!important;
+  box-shadow:inset 0 1px #ffffffa8,0 4px 12px #304c7210!important;overflow:hidden!important;
+  transition:all .15s ease!important
+}
+.floating-game-nav button .nav-icon{font-size:19px;line-height:1}
+.floating-game-nav button .nav-label{display:none;font-size:11px;font-weight:750;white-space:nowrap}
+.floating-game-nav button.selected{
+  flex-basis:auto!important;min-width:92px!important;padding:0 15px!important;color:#fff!important;
+  background:linear-gradient(135deg,#a78bfa,#8b5cf6 48%,#6d35d4)!important;border-color:#ffffffbd!important;
+  box-shadow:0 9px 23px #6d35d44d,inset 0 1px #ffffff70!important
+}
+.floating-game-nav button.selected .nav-label{display:inline}
+.game-shell.play-lobby{padding:0!important;min-height:100dvh!important}
+.game-shell.play-lobby .player-bar{display:flex!important;position:fixed!important;top:8px!important;left:10px!important;right:10px!important;z-index:350!important;max-width:900px!important;margin:0 auto!important}
+.game-shell.play-lobby .player-bar>div:first-child{display:none!important}
+.game-shell.play-lobby .floating-game-nav{display:flex!important;z-index:500!important}
+.game-shell.play-lobby .game-frame{z-index:100!important}
+.game-shell:not(.play-lobby) .game-frame{display:none!important}
+.game-frame{border:1px solid #ffffff78!important;border-radius:24px!important;background:rgba(255,255,255,.18)!important;box-shadow:0 24px 70px #273b5c30!important}
+.wallet-grid{gap:18px!important}
+.wallet-grid article{background:linear-gradient(145deg,rgba(255,255,255,.34),rgba(225,236,252,.16))!important}
+.admin-proof{background:rgba(255,255,255,.28)!important;border-color:#ffffffa0!important}
+.admin-proof strong,.admin-proof span,.admin-proof a{color:#566b89!important}
+.account-screen{background:linear-gradient(135deg,#90a7c7,#758bac,#a8a9c2)!important}
+.account-card{color:#26344a!important;background:linear-gradient(145deg,rgba(255,255,255,.54),rgba(225,236,252,.28))!important;border:1px solid #ffffffa0!important;box-shadow:0 24px 65px #263b5a25!important;backdrop-filter:blur(32px)!important}
+.account-card h1{color:#26344a!important}.account-card p{color:#63748e!important}.eyebrow{color:#7546cf!important}
+@media(max-width:620px){.game-shell:not(.play-lobby){padding:10px 10px 100px!important}.hub-panel{margin:12px auto!important}.wallet-grid{grid-template-columns:1fr!important}.floating-game-nav{bottom:calc(8px + env(safe-area-inset-bottom))!important}.player-bar{gap:7px!important}.player-bar .coin-pill{font-size:12px}.wallet-nav-button{display:none}}
+@media(prefers-reduced-motion:reduce){.floating-game-nav button{transition:none!important}}
+
+/* Liquid glass login */
+main.account-screen{position:relative;min-height:100dvh;display:grid;place-items:center;padding:20px;box-sizing:border-box;overflow:hidden;isolation:isolate;background:linear-gradient(135deg,#050b1f,#102a5c 55%,#2a0d4d)!important;font-family:system-ui,sans-serif}
+main.account-screen::before,main.account-screen::after{content:"";position:absolute;z-index:-1;width:340px;height:340px;border-radius:42% 58% 63% 37%/45% 40% 60% 55%;filter:blur(8px);animation:liquid 11s ease-in-out infinite alternate}
+main.account-screen::before{top:-70px;left:-90px;background:linear-gradient(140deg,#22d3ee,#6366f1)!important}
+main.account-screen::after{bottom:-90px;right:-80px;background:linear-gradient(140deg,#f472b6,#8b5cf6)!important;animation-delay:-5s}
+@keyframes liquid{to{transform:translate(45px,35px) rotate(70deg) scale(1.15);border-radius:60% 40% 35% 65%/55% 62% 38% 45%}}
+main.account-screen form.account-card{width:100%;max-width:370px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;padding:30px 24px;text-align:center;color:#fff!important;border-radius:34px;border:1px solid #ffffff4d!important;background:linear-gradient(145deg,#ffffff2e,#ffffff0a 50%,#ffffff1a)!important;-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);box-shadow:inset 0 1px 1px #ffffffaa,inset 0 -12px 28px #ffffff14,0 30px 70px #0008;transition:transform .35s,box-shadow .35s}
+main.account-screen .account-card .brand-ball{width:78px;height:78px;margin:0 auto;display:grid;place-items:center;font-size:42px;border-radius:50%;background:#ffffff1f!important;border:1px solid #ffffff55!important;box-shadow:inset 0 2px 6px #fff8,0 10px 24px #0005;transition:transform .6s}
+main.account-screen .account-card .eyebrow{color:#a5f3fc!important;letter-spacing:.25em;font-size:11px;font-weight:800}
+main.account-screen .account-card h1{margin:0;color:#fff!important;font-size:27px}
+main.account-screen .account-card p{margin:0 0 6px;color:#ffffffb8!important;font-size:13px}
+main.account-screen .account-card input{width:100%;box-sizing:border-box;margin:0;padding:14px 18px;font-size:16px;color:#fff!important;border-radius:18px;border:1px solid #ffffff3d!important;background:#ffffff17!important;box-shadow:inset 0 2px 8px #0004;outline:0;transition:.25s}
+main.account-screen .account-card input::placeholder{color:#ffffff99!important}
+main.account-screen .account-card input:focus{border-color:#67e8f9!important;background:#ffffff26!important;box-shadow:0 0 0 4px #22d3ee33}
+main.account-screen .account-card button{position:relative;overflow:hidden;cursor:pointer;width:100%;margin:0;padding:14px;border-radius:18px;font-weight:800;color:#fff!important;border:1px solid #ffffff55!important;transition:transform .25s,box-shadow .25s,background .25s}
+main.account-screen .account-card .gold-button{background:linear-gradient(135deg,#22d3eecc,#8b5cf6cc)!important;box-shadow:inset 0 1px 2px #fff9,0 10px 24px #6366f155}
+main.account-screen .account-card .text-button{background:#ffffff0f!important;font-weight:600;font-size:13px}
+main.account-screen .account-card button::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,#ffffff80,transparent)!important;transition:left .6s}
+main.account-screen .account-card .account-error{padding:10px;border-radius:14px;background:#ef444440!important;border:1px solid #fca5a580!important;font-size:12px;overflow-wrap:anywhere}
+main.account-screen .account-card button:active{transform:scale(.97)}
+@media (hover:hover){
+main.account-screen form.account-card:hover{transform:translateY(-5px);box-shadow:inset 0 1px 1px #fff,inset 0 -12px 28px #ffffff1f,0 40px 90px #000a,0 0 45px #22d3ee44}
+main.account-screen .account-card:hover .brand-ball{transform:rotate(360deg) scale(1.08)}
+main.account-screen .account-card input:hover{background:#ffffff24!important;border-color:#ffffff80!important}
+main.account-screen .account-card button:hover{transform:translateY(-2px);box-shadow:inset 0 1px 2px #fff,0 14px 30px #22d3ee66}
+main.account-screen .account-card button:hover::after{left:125%}
+}
+@media (max-height:560px){main.account-screen{overflow:auto}main.account-screen form.account-card{padding:16px 22px;gap:8px}main.account-screen .account-card .brand-ball,main.account-screen .account-card p{display:none}}
+@media (prefers-reduced-motion:reduce){main.account-screen::before,main.account-screen::after{animation:none}}
